@@ -77,6 +77,10 @@ items.addEventListener('click', ({ target }) => {
   const button = (target as Element).closest('button');
   if (button) itemActions[button.dataset.control!](bill.items[Number(button.dataset.item)], button);
 });
+// Opening an item moves focus to Everyone, which a held Enter would then press.
+items.addEventListener('keydown', (event) => {
+  if (event.repeat && event.key === 'Enter') event.preventDefault();
+});
 addItemButton.addEventListener('click', addItem);
 byId('clear').addEventListener('click', startOver);
 listToggle.addEventListener('click', toggleList);

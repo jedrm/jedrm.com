@@ -408,6 +408,18 @@ test('an existing item opens at who had it, one step from its price', async ({ p
   await expect(priceBox(page, 1)).toBeFocused();
 });
 
+test('holding Enter to open an item keeps who had it', async ({ page }) => {
+  await openBillSplitter(page);
+  await addNames(page, 'Ana, Ben');
+  await addItem(page, { name: 'Ramen', price: '17.50', sharers: ['Ana'] });
+  await page.getByRole('button', { name: 'Ramen' }).focus();
+  await page.keyboard.down('Enter');
+  await expect(choice(page, 'Everyone')).toBeFocused();
+  // A second press without letting go is what the browser sees as a repeat.
+  await page.keyboard.down('Enter');
+  await expect(choice(page, 'Ana')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('opening an item below a tall open one keeps its name in view', async ({ page }) => {
   await openBillSplitter(page);
   await typeCount(page, '60');
