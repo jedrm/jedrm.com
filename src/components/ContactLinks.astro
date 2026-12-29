@@ -22,7 +22,7 @@ const links = [
 <div class="mt-[1.1rem] flex flex-wrap gap-x-7 gap-y-2">
   {
     links.map(({ label, address, icon }) => (
-      <a href={address} class="inline-flex items-center gap-2">
+      <a href={address} target={address.startsWith('/') ? undefined : '_blank'} class="inline-flex items-center gap-2">
         <svg class="size-[1.1em] shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <path d={icon} />
         </svg>
