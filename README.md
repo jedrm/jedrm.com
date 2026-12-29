@@ -8,8 +8,8 @@ The source of my personal website.
 docker build --output dist .
 ```
 
-This type-checks, builds and tests the site in a container. The built site is
-written to `dist/` only if everything passes.
+This lints, type-checks, builds and tests the site in a container. The built
+site is written to `dist/` only if everything passes.
 
 ## Code review
 
