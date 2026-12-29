@@ -1,0 +1,108 @@
+/*
+  The motion keyframes name only their starting values, so filling backwards is enough. Filling forwards would
+  keep finished animations attached, and the browser then draws text and shapes slightly differently.
+*/
+@keyframes appear { from { opacity: 0 } }
+@keyframes unfurl { from { transform: scaleY(0) } }
+@keyframes draw-across { from { transform: scaleX(0) } }
+@keyframes draw-down { from { transform: scaleY(0) } }
+@keyframes land { from { transform: translate(-50%, -50%) scale(0) } }
+@keyframes underline-in { from { text-decoration-color: transparent } }
+@keyframes show-anyway { to { opacity: 1 } }
+
+/* Heading: aurora unfurls, then name, intro and links fade in. */
+/* Not limited to screens: coming back from print would start the animations over. */
+@media (prefers-reduced-motion: no-preference) {
+  .sky .page-column > * {
+    animation: appear .7s ease-out backwards;
+  }
+
+  .sky .page-column > :nth-child(2) {
+    animation-delay: .15s;
+  }
+
+  .sky .page-column > :nth-child(3) {
+    animation-delay: .3s;
+  }
+
+  .aurora polygon {
+    transform-origin: 0 0;
+    animation: unfurl 1.3s cubic-bezier(.2, .7, .2, 1) backwards;
+  }
+
+  .aurora polygon:nth-of-type(2) {
+    animation-delay: .15s;
+  }
+
+  .aurora polygon:nth-of-type(1) {
+    animation-delay: .3s;
+  }
+
+  /* Skip to the end, so printing straight after load doesn't print a blank heading. */
+  @media print {
+    .sky .page-column > *,
+    .aurora polygon {
+      animation-delay: -2s !important;
+    }
+  }
+}
+
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not(.seen, .passed) {
+    opacity: 0;
+  }
+
+  /* If the script never runs, nothing else would show these rows. No visible fade: it just appears. */
+  :root:not(.reveal-ready) [data-reveal]:not(.seen, .passed) {
+    animation: show-anyway 0s 2s forwards;
+  }
+
+  /* Projects: lines draw. A drawn line stands in for the border. */
+  article[data-reveal] {
+    --wait: calc(var(--position, 0) * .15s);
+    position: relative;
+    border-color: transparent;
+  }
+
+  /* A border, not a background: forced colors would repaint a background and hide the line. */
+  article[data-reveal]::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0 auto;
+    border-top: 2px solid var(--color-snow-shade);
+    transform-origin: 0 0;
+  }
+
+  article.seen::before {
+    animation: draw-across .8s cubic-bezier(.3, .6, .2, 1) var(--wait) backwards;
+  }
+
+  article.seen > * {
+    animation: appear .5s ease-out calc(var(--wait) + .25s) backwards;
+  }
+
+  article.seen a {
+    animation: underline-in .5s ease-out calc(var(--wait) + .6s) backwards;
+  }
+
+  /* Experience: timeline draws. */
+  .timeline li {
+    --wait: calc(var(--position, 0) * .45s);
+  }
+
+  .timeline li::before {
+    transform-origin: 0 0;
+  }
+
+  .timeline li.seen::after {
+    animation: land .35s cubic-bezier(.3, 1.4, .5, 1) var(--wait) backwards;
+  }
+
+  .timeline li.seen > * {
+    animation: appear .5s ease-out calc(var(--wait) + .1s) backwards;
+  }
+
+  .timeline li.seen::before {
+    animation: draw-down .4s linear calc(var(--wait) + .2s) backwards;
+  }
+}

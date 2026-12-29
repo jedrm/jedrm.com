@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "@fontsource/hedvig-letters-serif/latin.css";
+@import "@fontsource/hedvig-letters-sans/latin.css";
+
+@theme {
+  --color-night: #2e3440;
+  --color-mountain-far: #3b4252;
+  --color-mountain-mid: #434c5e;
+  --color-mountain-near: #4c566a;
+  --color-snow: #eceff4;
+  --color-snow-shade: #d8dee9;
+  --color-fjord: #5e81ac;
+  --color-ice: #88c0d0;
+  --color-gold: #ebcb8b;
+  --font-serif: "Hedvig Letters Serif", Georgia, serif;
+  --font-sans: "Hedvig Letters Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-snow font-sans text-lg leading-[1.65] text-night;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+  }
+
+  a {
+    @apply underline decoration-fjord decoration-2 underline-offset-[0.22em];
+  }
+
+  a:hover {
+    @apply decoration-4;
+  }
+
+  a:focus-visible {
+    @apply outline-3 outline-offset-4 outline-fjord;
+  }
+}
+
+@layer components {
+  .on-night {
+    print-color-adjust: exact;
+  }
+
+  .on-night a {
+    @apply decoration-ice;
+  }
+
+  .on-night a:focus-visible {
+    @apply outline-gold;
+  }
+}
+
+@utility page-column {
+  @apply mx-auto w-full max-w-[70rem] px-[clamp(1.25rem,5vw,4rem)];
+}
+
+@utility section-heading {
+  @apply mb-7 text-[clamp(2rem,4.5vw,3rem)] leading-[1.1] tracking-[-0.015em];
+}

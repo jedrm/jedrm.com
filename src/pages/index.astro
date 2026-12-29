@@ -1,0 +1,25 @@
+---
+import ContactLinks from '../components/ContactLinks.astro';
+import Experience from '../components/Experience.astro';
+import Footer from '../components/Footer.astro';
+import NightSky from '../components/NightSky.astro';
+import Projects from '../components/Projects.astro';
+import Layout from '../layouts/Layout.astro';
+
+const name = 'Jed Rendo Magracia';
+const intro =
+  'I’m a software engineer in New York. At Bloomberg I build the tools, mostly in Go, that help other teams release software safely.';
+---
+
+<Layout title={name} description={intro}>
+  <NightSky heading={name}>
+    <p>{intro}</p>
+    <ContactLinks />
+  </NightSky>
+  <main class="page-column">
+    <Projects />
+    <Experience />
+  </main>
+  <Footer />
+  <script src="../scripts/reveal-on-scroll.ts"></script>
+</Layout>

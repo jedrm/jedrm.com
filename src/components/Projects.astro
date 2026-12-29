@@ -1,0 +1,42 @@
+---
+const projects: { name: string; codeAddress: string; description: string; liveAddress?: string }[] = [
+  {
+    name: 'MediaGrapher',
+    codeAddress: 'https://github.com/jedrm/MediaGrapher',
+    description: 'Turns photos and videos into graphs by tracing their edges as curves. Python and OpenCV.',
+  },
+  {
+    name: 'Book’d',
+    codeAddress: 'https://github.com/MonCaptain/bookd',
+    description: 'A web app for tracking what you read and rating books, built by a team of three. I worked on the Django backend.',
+    liveAddress: 'https://bookd.vercel.app/',
+  },
+  {
+    name: 'Overhead Imagery',
+    codeAddress: 'https://github.com/jedrm/Overhead-Imagery-Hackathon',
+    description: 'Generates satellite images of places after a disaster, to give other models more to learn from. Third place in an international hackathon.',
+  },
+  {
+    name: 'Donut PCs',
+    codeAddress: 'https://github.com/brandonlam4237/Donut-PCs',
+    description: 'An online store for custom PCs, built by a team of four. I worked mostly on the Django backend.',
+  },
+];
+---
+
+<section class="pt-[clamp(2.5rem,5vw,4rem)]" aria-labelledby="projects-heading">
+  <h2 id="projects-heading" class="section-heading">Projects</h2>
+  {
+    projects.map(({ name, codeAddress, description, liveAddress }) => (
+      <article data-reveal class="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-baseline gap-x-12 gap-y-2 border-t-2 border-snow-shade py-6 max-[44rem]:grid-cols-1">
+        <h3 class="text-[clamp(1.75rem,3.6vw,2.5rem)] leading-[1.15] tracking-[-0.01em]">
+          <a href={codeAddress}>{name}</a>
+        </h3>
+        <p>
+          {description}
+          {liveAddress && <a class="block w-fit" href={liveAddress}>Try {name}</a>}
+        </p>
+      </article>
+    ))
+  }
+</section>

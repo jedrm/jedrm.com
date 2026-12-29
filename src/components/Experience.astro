@@ -1,0 +1,95 @@
+---
+const entries: { when: string; title: string; description: string }[] = [
+  {
+    when: '2025 to now',
+    title: 'Software Engineer, Bloomberg',
+    description: 'Release tooling and data pipelines in Go. I also help organize the company’s Go community.',
+  },
+  {
+    when: '2024 to 2025',
+    title: 'IT Product Analyst, Fund for Public Health in New York',
+    description: 'Fixed and improved medical records software with clinics and vendors.',
+  },
+  {
+    when: 'January 2024',
+    title: 'Computer science degree, City College of New York',
+    description: 'Bachelor of Science, with a minor in mathematics.',
+  },
+  {
+    when: 'Summer 2023',
+    title: 'Software Engineer Intern, Publicis Sapient',
+    description: 'Led a team of five building an expense tracker.',
+  },
+  {
+    when: 'Summer 2021',
+    title: 'Data Analyst Intern, Lam Research',
+    description: 'Built dashboards and sped up data processing.',
+  },
+];
+---
+
+<section class="pt-[clamp(4rem,8vw,6.5rem)]" aria-labelledby="experience-heading">
+  <h2 id="experience-heading" class="section-heading">Experience</h2>
+  <ol class="timeline" role="list">
+    {
+      entries.map(({ when, title, description }) => (
+        <li data-reveal class="relative grid grid-cols-[10rem_minmax(0,1fr)] gap-x-20 pb-10 max-[44rem]:grid-cols-1 max-[44rem]:pl-9">
+          <p class="text-right leading-[1.9rem] text-mountain-near max-[44rem]:text-left">{when}</p>
+          <div>
+            <h3 class="text-2xl leading-[1.9rem]">{title}</h3>
+            <p class="mt-1 max-w-[36rem]">{description}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .timeline {
+    --line-position: 12.5rem;
+    --dot-center: 0.95rem;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  li::before,
+  li::after {
+    content: '';
+    position: absolute;
+    left: var(--line-position);
+    top: var(--dot-center);
+  }
+
+  /* The line runs from each dot down to the next one. */
+  li::before {
+    bottom: calc(-1 * var(--dot-center));
+    width: 4px;
+    margin-left: -2px;
+    background: var(--color-fjord);
+  }
+
+  li:last-child::before {
+    display: none;
+  }
+
+  li::after {
+    box-sizing: content-box;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 4px solid var(--color-fjord);
+    border-radius: 50%;
+    background: var(--color-snow);
+    transform: translate(-50%, -50%);
+  }
+
+  li:first-child::after {
+    background: var(--color-fjord);
+  }
+
+  @media (width < 44rem) {
+    .timeline {
+      --line-position: 0.5625rem;
+    }
+  }
+</style>

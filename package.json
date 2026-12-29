@@ -1,0 +1,23 @@
+{
+  "name": "personal-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && astro build && playwright test"
+  },
+  "dependencies": {
+    "@fontsource/hedvig-letters-sans": "6.0.0",
+    "@fontsource/hedvig-letters-serif": "6.0.0",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.4",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.66.1",
+    "typescript": "6.0.3"
+  }
+}
