@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check && astro build && playwright test"
+    "lint": "eslint .",
+    "check": "bun run lint && astro check && astro build && playwright test"
   },
   "dependencies": {
     "@fontsource/hedvig-letters-sans": "6.0.0",
@@ -17,7 +18,11 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
-    "typescript": "6.0.3"
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0"
   }
 }
