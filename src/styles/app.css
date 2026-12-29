@@ -1,6 +1,6 @@
 :root {
   scroll-padding-top: 1rem;
-  /* Focus must never land behind the bar. The script keeps --bar-height up to date. */
+  /* Focus must never land behind the bar. Each app sets --bar-height. */
   scroll-padding-bottom: calc(var(--bar-height, 0px) + 1rem);
 }
 

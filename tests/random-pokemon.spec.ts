@@ -25,6 +25,7 @@ const picture = (page: Page) => result(page).getByRole('img');
 const status = (page: Page) => page.getByRole('status');
 const unavailableMessage = (page: Page) => page.getByRole('heading', { name: 'This app isn’t available right now' });
 const unavailablePicture = (page: Page) => result(page).getByText('The picture isn’t available right now.', { exact: true });
+const hiddenMark = (page: Page) => result(page).getByText('?', { exact: true });
 const tryAgainButton = (page: Page) => button(page, 'Try again');
 
 async function choose(page: Page, ...generations: string[]) {
@@ -63,6 +64,12 @@ async function expectStartingState(page: Page) {
   await expect(page.getByText('6 Pokémon to pick from', { exact: true })).toBeVisible();
   await expect(generateButton(page)).toBeVisible();
   await expect(result(page)).toHaveCount(0);
+}
+
+// A picture that is still loading already counts as visible.
+async function expectLoadedPicture(page: Page) {
+  await expect(picture(page)).toBeVisible();
+  await expect.poll(() => picture(page).evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 }
 
 test.use({ viewport: { width: 375, height: 812 } });
@@ -144,7 +151,7 @@ test('the picture waits to be asked for', async ({ page }) => {
   expect(pictureRequests).toEqual([]);
   await button(page, 'Show picture').click();
   await expect(picture(page)).toHaveAccessibleName((await pokemonName(page).textContent())!);
-  await expect.poll(() => picture(page).evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expectLoadedPicture(page);
   expect(pictureRequests).toHaveLength(1);
   await button(page, 'Hide picture').click();
   await expect(picture(page)).toHaveCount(0);
@@ -166,7 +173,7 @@ test('nothing jumps when the picture shows', async ({ page }) => {
     button(page, name).evaluate((toggle) => toggle.getBoundingClientRect().top + window.scrollY);
   const topWhileHidden = await topOnPage('Show picture');
   await button(page, 'Show picture').click();
-  await expect(picture(page)).toBeVisible();
+  await expectLoadedPicture(page);
   expect(await topOnPage('Hide picture')).toBeCloseTo(topWhileHidden, 1);
 });
 
@@ -218,7 +225,7 @@ test('works with only the keyboard', async ({ page }) => {
   await expect(button(page, 'Show picture')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(button(page, 'Hide picture')).toBeFocused();
-  await expect(picture(page)).toBeVisible();
+  await expectLoadedPicture(page);
 });
 
 test('the bar never covers the control in focus', async ({ page }) => {
@@ -267,7 +274,7 @@ test('contacts only PokeAPI', async ({ page, baseURL }) => {
   });
   await generate(page);
   await button(page, 'Show picture').click();
-  await expect(picture(page)).toBeVisible();
+  await expectLoadedPicture(page);
   expect(outside.filter((url) => !url.startsWith(API) && !url.startsWith(PICTURES))).toEqual([]);
 });
 
@@ -374,7 +381,36 @@ test('keeps the Pokémon when only the picture fails', async ({ page }) => {
   await button(page, 'Hide picture').click();
   await expect(unavailablePicture(page)).toHaveCount(0);
   await button(page, 'Show picture').click();
-  await expect(picture(page)).toBeVisible();
+  await expectLoadedPicture(page);
+});
+
+test('gives up on a picture after 8 seconds, and tries again', async ({ page }) => {
+  await openRandomPokemon(page);
+  await generate(page);
+  await holdRequests(page, `${PICTURES}**`);
+  await button(page, 'Show picture').click();
+  await page.waitForTimeout(6000);
+  await expect(hiddenMark(page)).toBeVisible();
+  await expect(unavailablePicture(page)).toBeVisible({ timeout: 4000 });
+  await page.unroute(`${PICTURES}**`);
+  await answerAsPokeApi(page);
+  await button(page, 'Hide picture').click();
+  await button(page, 'Show picture').click();
+  await expectLoadedPicture(page);
+});
+
+test('hiding a stalled picture and showing it again asks for it again', async ({ page }) => {
+  await openRandomPokemon(page);
+  await generate(page);
+  await holdRequests(page, `${PICTURES}**`);
+  const stalled = page.waitForRequest(`${PICTURES}**`);
+  await button(page, 'Show picture').click();
+  await stalled;
+  await button(page, 'Hide picture').click();
+  await page.unroute(`${PICTURES}**`);
+  await answerAsPokeApi(page);
+  await button(page, 'Show picture').click();
+  await expectLoadedPicture(page);
 });
 
 test('says so when there is no picture', async ({ page }) => {
@@ -407,7 +443,7 @@ test('an old picture’s failure doesn’t touch the new Pokémon', async ({ pag
   await page.waitForTimeout(200);
   await expect(button(page, 'Show picture')).toBeVisible();
   await expect(unavailablePicture(page)).toHaveCount(0);
-  await expect(result(page).getByText('?', { exact: true })).toBeVisible();
+  await expect(hiddenMark(page)).toBeVisible();
 });
 
 test.describe('without JavaScript', () => {

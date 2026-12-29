@@ -121,6 +121,11 @@ test('accepts a Pokémon without a category or picture', async () => {
   expect(await loadPokemon(25)).toMatchObject({ category: '', pictureAddress: '' });
 });
 
+test('uses the short name of a Pokémon without an English name', async () => {
+  answerWithPikachu({ species: { name: 'new-one', names: [pikachuSpecies.names[0]] } });
+  expect((await loadPokemon(25)).name).toBe('New One');
+});
+
 test('fails when PokeAPI answers with an error', async () => {
   globalThis.fetch = async () => Response.json({}, { status: 500 });
   await expect(loadGenerations()).rejects.toThrow('500');

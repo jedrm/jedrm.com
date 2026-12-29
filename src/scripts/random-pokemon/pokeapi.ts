@@ -1,3 +1,5 @@
+export const TIMEOUT_MILLISECONDS = 8000;
+
 export interface Generation {
   number: number;
   region: string;
@@ -46,6 +48,7 @@ interface PokemonAnswer {
 }
 
 interface SpeciesAnswer {
+  name: string;
   names: { name: string; language: Named }[];
   genera: { genus: string; language: Named }[];
   is_legendary: boolean;
@@ -53,7 +56,6 @@ interface SpeciesAnswer {
 }
 
 const API = 'https://pokeapi.co/api/v2/';
-const TIMEOUT_MILLISECONDS = 8000;
 const STAT_LABELS: Record<string, string> = {
   hp: 'HP',
   attack: 'Attack',
@@ -80,7 +82,7 @@ export async function loadPokemon(id: number): Promise<Pokemon> {
   ]);
   return {
     id,
-    name: inEnglish(species.names)!.name,
+    name: inEnglish(species.names)?.name ?? tidyName(species.name),
     category: inEnglish(species.genera)?.genus ?? '',
     types: pokemon.types.map(({ type }) => type.name),
     heightInMeters: pokemon.height / 10,

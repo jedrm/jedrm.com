@@ -1,5 +1,6 @@
 import { idsToPickFrom, pickId, toggleGeneration } from './choice.ts';
 import { loadGenerations, loadPokemon, type Generation, type Pokemon } from './pokeapi.ts';
+import { hidePicture, showPicture } from './picture.ts';
 import { detailsHtml, generationButtonsHtml, statsHtml } from './view.ts';
 
 const GENERATE_LABELS = { ready: 'Generate a Pokémon', loading: 'Finding a Pokémon…', failed: 'Try again' };
@@ -114,31 +115,8 @@ function drawPokemon(pokemon: Pokemon) {
 
 function drawPicture() {
   pictureToggle.textContent = isPictureShown ? 'Hide picture' : 'Show picture';
-  pictureFrame.replaceChildren(isPictureShown ? createPicture(pokemon!) : createHiddenMark());
-}
-
-function createPicture({ name, pictureAddress }: Pokemon): HTMLElement {
-  if (!pictureAddress) return createMissingPictureNote();
-  const picture = document.createElement('img');
-  picture.alt = name;
-  // Does nothing if the picture has already left the page, so a late failure can't touch the next Pokémon.
-  picture.addEventListener('error', () => picture.replaceWith(createMissingPictureNote()));
-  picture.src = pictureAddress;
-  return picture;
-}
-
-function createMissingPictureNote(): HTMLElement {
-  const note = document.createElement('p');
-  note.textContent = 'The picture isn’t available right now.';
-  return note;
-}
-
-function createHiddenMark(): HTMLElement {
-  const mark = document.createElement('span');
-  mark.className = 'hidden-mark';
-  mark.ariaHidden = 'true';
-  mark.textContent = '?';
-  return mark;
+  if (isPictureShown) showPicture(pictureFrame, pokemon!);
+  else hidePicture(pictureFrame);
 }
 
 function byId(id: string): HTMLElement {
