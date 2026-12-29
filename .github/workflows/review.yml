@@ -17,7 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # GitHub checks out a merge with main by default, which can shift line numbers.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - name: Save earlier review comments
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -32,10 +35,12 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # dontAsk makes allowedTools a strict list. The action's default does not.
+          # The two notes are spelled out in full because `gh pr comment` can also
+          # edit or delete other comments and post the contents of files.
           claude_args: |
             --model sonnet
             --permission-mode dontAsk
-            --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
+            --allowedTools 'Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment ${{ github.event.pull_request.number }} --body "Claude review of ${{ github.event.pull_request.head.sha }}: no issues found."),Bash(gh pr comment ${{ github.event.pull_request.number }} --body "Claude review of ${{ github.event.pull_request.head.sha }}: no new issues found.")'
           prompt: |
             Review pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}, at commit ${{ github.event.pull_request.head.sha }}.
 
@@ -49,8 +54,8 @@ jobs:
 
             For each new problem, post one comment on the line it concerns with the inline comment tool and `confirmed: true`. Say what goes wrong, when, and how to fix it, in a few plain sentences.
 
-            If there are no new problems, post exactly one note with `gh pr comment`, using the first 7 characters of the commit:
-            - if the earlier comments file is empty: "Claude review of <commit>: no issues found."
-            - otherwise: "Claude review of <commit>: no new issues found."
+            If there are no new problems, post one note by running exactly one of these commands, unchanged:
+            - if the earlier comments file is empty: `gh pr comment ${{ github.event.pull_request.number }} --body "Claude review of ${{ github.event.pull_request.head.sha }}: no issues found."`
+            - otherwise: `gh pr comment ${{ github.event.pull_request.number }} --body "Claude review of ${{ github.event.pull_request.head.sha }}: no new issues found."`
 
             Always finish by posting either the line comments or the note, never both.
