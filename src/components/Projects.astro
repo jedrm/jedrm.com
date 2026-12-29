@@ -30,11 +30,11 @@ const projects: { name: string; codeAddress: string; description: string; liveAd
     projects.map(({ name, codeAddress, description, liveAddress }) => (
       <article data-reveal class="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-baseline gap-x-12 gap-y-2 border-t-2 border-snow-shade py-6 max-[44rem]:grid-cols-1">
         <h3 class="text-[clamp(1.75rem,3.6vw,2.5rem)] leading-[1.15] tracking-[-0.01em]">
-          <a href={codeAddress}>{name}</a>
+          <a href={codeAddress} target="_blank">{name}</a>
         </h3>
         <p>
           {description}
-          {liveAddress && <a class="block w-fit" href={liveAddress}>Try {name}</a>}
+          {liveAddress && <a class="block w-fit" href={liveAddress} target="_blank">Try {name}</a>}
         </p>
       </article>
     ))

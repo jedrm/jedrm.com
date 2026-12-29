@@ -18,6 +18,16 @@ test('links within the site work', async ({ page, request, baseURL }) => {
   }
 });
 
+test('opens only the links that leave the site in a new tab', async ({ page, baseURL }) => {
+  await page.goto('/');
+  const links = await page.locator('a[href]').evaluateAll((links) =>
+    links.map((link) => ({ address: (link as HTMLAnchorElement).href, target: (link as HTMLAnchorElement).target })),
+  );
+  for (const { address, target } of links) {
+    expect(target, address).toBe(address.startsWith(baseURL!) ? '' : '_blank');
+  }
+});
+
 test('fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
