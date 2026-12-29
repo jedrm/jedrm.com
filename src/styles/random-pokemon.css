@@ -116,6 +116,11 @@
     grid-template-columns: minmax(0, 1fr) 15rem;
   }
 
+  /* The picture leaves less room here, and the widest names need to stay on one line. */
+  .result h2 {
+    font-size: 2.5rem;
+  }
+
   .stats {
     grid-column: 1 / -1;
   }
