@@ -1,4 +1,16 @@
-import { addPeople, createBill, explain, removePerson, setPeopleCount, settle, summarize, type Item } from './bill.ts';
+import {
+  addPeople,
+  createBill,
+  explain,
+  explainLostSharers,
+  removePerson,
+  setPeopleCount,
+  settle,
+  shareWithEveryone,
+  summarize,
+  toggleSharer,
+  type Item,
+} from './bill.ts';
 import { itemsHtml, owedListHtml, owedRowHtml, peopleHtml } from './view.ts';
 
 const MOST_PEOPLE_IN_ROW = 4;
@@ -9,6 +21,7 @@ const totalBox = byId<HTMLInputElement>('total');
 const countBox = byId<HTMLInputElement>('count');
 const oneMoreButton = byId('one-more');
 const people = byId('people');
+const lostSharers = byId('lost-sharers');
 const newNamesBox = byId<HTMLInputElement>('new-names');
 const items = byId('items');
 const addItemButton = byId('add-item');
@@ -35,8 +48,8 @@ const itemActions: Record<string, (item: Item, button: HTMLButtonElement) => voi
   open: startEditing,
   done: stopEditing,
   remove: removeItem,
-  everyone: shareWithEveryone,
-  person: (item, button) => togglePerson(item, Number(button.dataset.person)),
+  everyone: chooseEveryone,
+  person: (item, button) => choosePerson(item, Number(button.dataset.person)),
 };
 
 totalBox.addEventListener('input', () => {
@@ -57,6 +70,7 @@ byId('add-names').addEventListener('submit', (event) => {
 items.addEventListener('input', ({ target }) => {
   const { value, dataset } = target as HTMLInputElement;
   bill.items[Number(dataset.item)][dataset.control as 'name' | 'price'] = value;
+  keepItemsInPlace(drawLostSharers);
   drawAmounts();
 });
 items.addEventListener('click', ({ target }) => {
@@ -115,16 +129,28 @@ function addTypedNames() {
 }
 
 function addItem() {
-  const item: Item = { name: '', price: '', sharers: new Set() };
+  const item: Item = { name: '', price: '', sharers: new Set(), hasLostSharers: false };
   bill.items.push(item);
-  startEditing(item);
+  unfold(item);
+  moveFocus(itemControl(item, 'name'));
   drawAmounts();
 }
 
+// Starts at a button, because a focused box would raise a phone's keyboard.
 function startEditing(item: Item) {
+  unfold(item);
+  // Folding a tall item above can push the start of this one off the screen.
+  itemControl(item, 'name').scrollIntoView({ block: 'nearest' });
+  moveFocus(itemControl(item, 'everyone'));
+}
+
+function unfold(item: Item) {
   openItem = item;
   drawItems();
-  moveFocus(byId(`item-${bill.items.indexOf(item)}-name`));
+}
+
+function itemControl(item: Item, control: string): HTMLElement {
+  return byId(`item-${bill.items.indexOf(item)}-${control}`);
 }
 
 function stopEditing() {
@@ -139,19 +165,29 @@ function removeItem(item: Item) {
   drawAmounts();
 }
 
-function shareWithEveryone({ sharers }: Item) {
-  sharers.clear();
-  drawItems();
-  drawAmounts();
+function chooseEveryone(item: Item) {
+  shareWithEveryone(item);
+  drawChoice();
 }
 
-function togglePerson({ sharers }: Item, position: number) {
+function choosePerson(item: Item, position: number) {
   const person = bill.people[position];
   // Typing a smaller number and then pressing someone it removed gets here before the redraw.
   if (!person) return;
-  if (!sharers.delete(person)) sharers.add(person);
-  drawItems();
+  toggleSharer(item, person);
+  drawChoice();
+}
+
+function drawChoice() {
+  keepItemsInPlace(drawItems);
   drawAmounts();
+}
+
+// The line above the items can grow or go away, and the next tap must not land on something else.
+function keepItemsInPlace(draw: () => void) {
+  const topBefore = items.getBoundingClientRect().top;
+  draw();
+  window.scrollBy(0, items.getBoundingClientRect().top - topBefore);
 }
 
 function toggleList() {
@@ -190,11 +226,11 @@ function showBlockedCopy(text: string, pressedButton: HTMLElement) {
   blockedText.value = text;
   blockedText.rows = bill.people.length + 1;
   showCopyState('failed');
-  if (pressedButton === listCopyButton) showBlockedText();
+  if (pressedButton === listCopyButton) revealBlockedText();
 }
 
 // The open list would hide it.
-function showBlockedText() {
+function revealBlockedText() {
   isListOpen = false;
   fitBar();
   moveFocus(blockedText);
@@ -231,6 +267,13 @@ function drawBill() {
 
 function drawItems() {
   redraw(items, itemsHtml(bill, openItem));
+  drawLostSharers();
+}
+
+function drawLostSharers() {
+  const explanation = explainLostSharers(bill);
+  // Writing the same text again could make a screen reader repeat it.
+  if (lostSharers.textContent !== explanation) lostSharers.textContent = explanation;
 }
 
 function drawAmounts() {
@@ -279,9 +322,14 @@ function publishBarHeight() {
 }
 
 function redraw(container: HTMLElement, html: string) {
-  const focusedId = container.contains(document.activeElement) ? document.activeElement!.id : '';
+  const focused = document.activeElement as HTMLInputElement;
+  const { id, selectionStart, selectionEnd } = focused;
+  const willReplaceFocused = container.contains(focused);
   container.innerHTML = html;
-  document.getElementById(focusedId)?.focus({ preventScroll: true });
+  if (!willReplaceFocused) return;
+  const replacement = document.getElementById(id);
+  replacement?.focus({ preventScroll: true });
+  if (replacement instanceof HTMLInputElement) replacement.setSelectionRange(selectionStart, selectionEnd);
 }
 
 // Scrolls only as far as needed, and not at all if the control already shows.

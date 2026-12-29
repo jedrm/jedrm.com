@@ -6,6 +6,7 @@ export interface Item {
   name: string;
   price: string; // as typed
   sharers: Set<Person>; // none means everyone
+  hasLostSharers: boolean; // everyone picked was removed, and nobody has chosen again since
 }
 
 export interface Bill {
@@ -44,11 +45,10 @@ export function formatMoney(cents: number): string {
   return (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 }
 
-export function divide(total: number, weights: number[]): number[] {
-  const usedWeights = weights.some((weight) => weight > 0) ? weights : weights.map(() => 1);
-  // BigInt, because total × weight can pass the largest safe integer.
-  const weightSum = usedWeights.reduce((accumulated, weight) => accumulated + BigInt(weight), 0n);
-  const products = usedWeights.map((weight) => BigInt(total) * BigInt(weight));
+export function divide(total: number, weights: bigint[]): number[] {
+  const usedWeights = weights.some((weight) => weight > 0n) ? weights : weights.map(() => 1n);
+  const weightSum = usedWeights.reduce((accumulated, weight) => accumulated + weight, 0n);
+  const products = usedWeights.map((weight) => BigInt(total) * weight);
   const shares = products.map((product) => Number(product / weightSum));
   const remainders = products.map((product) => product % weightSum);
   const leftoverCents = total - shares.reduce((accumulated, share) => accumulated + share, 0);
@@ -63,6 +63,14 @@ function indexesByLargest(values: bigint[]): number[] {
 
 export function displayName(bill: Bill, person: Person): string {
   return person.name || `Person ${bill.people.indexOf(person) + 1}`;
+}
+
+export function defaultItemName(position: number): string {
+  return `Item ${position + 1}`;
+}
+
+export function itemName(item: Item, position: number): string {
+  return item.name || defaultItemName(position);
 }
 
 export function setPeopleCount(bill: Bill, count: number): void {
@@ -84,29 +92,56 @@ function addPerson(bill: Bill, name: string): void {
 export function removePerson(bill: Bill, person: Person): void {
   if (bill.people.length === 1) return;
   bill.people = bill.people.filter((other) => other !== person);
-  for (const item of bill.items) item.sharers.delete(person);
+  for (const item of bill.items) removeSharer(item, person);
+}
+
+function removeSharer(item: Item, person: Person): void {
+  const wasPicked = item.sharers.delete(person);
+  if (wasPicked && item.sharers.size === 0) item.hasLostSharers = true;
+}
+
+export function shareWithEveryone(item: Item): void {
+  item.sharers.clear();
+  item.hasLostSharers = false;
+}
+
+export function toggleSharer(item: Item, person: Person): void {
+  if (!item.sharers.delete(person)) item.sharers.add(person);
+  item.hasLostSharers = false;
 }
 
 export function settle(bill: Bill): Settlement {
-  const orderedByPerson = amountsOrdered(bill);
   const typedTotal = parseCents(bill.total);
-  const ordered = sum(orderedByPerson);
+  const ordered = bill.items.reduce((accumulated, item) => accumulated + parseCents(item.price), 0);
   const total = typedTotal || ordered;
-  return { typedTotal, ordered, total, shares: divide(total, orderedByPerson) };
+  return { typedTotal, ordered, total, shares: divide(total, orderWeights(bill)) };
 }
 
-function amountsOrdered(bill: Bill): number[] {
-  const amountsPerItem = bill.items.map((item) => amountsForItem(bill, item));
-  return bill.people.map((_, position) => sum(amountsPerItem.map((amounts) => amounts[position])));
+// Weights instead of cents, because rounding each item would add up over a long bill.
+function orderWeights(bill: Bill): bigint[] {
+  const commonMultiple = bill.items.map((item) => countSharers(bill, item)).reduce(leastCommonMultiple, 1n);
+  const weightPerSharer = (item: Item) => (BigInt(parseCents(item.price)) * commonMultiple) / countSharers(bill, item);
+  return bill.people.map((person) =>
+    bill.items
+      .filter((item) => isSharedBy(item, person))
+      .reduce((accumulated, item) => accumulated + weightPerSharer(item), 0n),
+  );
 }
 
-function amountsForItem(bill: Bill, item: Item): number[] {
-  const weights = bill.people.map((person) => (item.sharers.size === 0 || item.sharers.has(person) ? 1 : 0));
-  return divide(parseCents(item.price), weights);
+function countSharers(bill: Bill, item: Item): bigint {
+  return BigInt(item.sharers.size || bill.people.length);
 }
 
-function sum(amounts: number[]): number {
-  return amounts.reduce((accumulated, amount) => accumulated + amount, 0);
+function isSharedBy(item: Item, person: Person): boolean {
+  return item.sharers.size === 0 || item.sharers.has(person);
+}
+
+function leastCommonMultiple(first: bigint, second: bigint): bigint {
+  return (first / greatestCommonDivisor(first, second)) * second;
+}
+
+function greatestCommonDivisor(first: bigint, second: bigint): bigint {
+  return second === 0n ? first : greatestCommonDivisor(second, first % second);
 }
 
 export function explain({ typedTotal, ordered }: Settlement): string {
@@ -121,6 +156,11 @@ export function explain({ typedTotal, ordered }: Settlement): string {
     return `${itemsSentence}, which is ${formatMoney(ordered - typedTotal)} more than the total. That’s fine if you had a discount. If not, check the prices.`;
   }
   return `${itemsSentence}.`;
+}
+
+export function explainLostSharers(bill: Bill): string {
+  const names = bill.items.map(itemName).filter((_, position) => bill.items[position].hasLostSharers);
+  return names.length ? `Now shared by everyone, because nobody who had it is left: ${names.join(', ')}.` : '';
 }
 
 export function summarize(bill: Bill, settlement: Settlement): string {

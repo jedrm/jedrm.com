@@ -1,4 +1,4 @@
-import { displayName, formatMoney, parseCents, type Bill, type Item, type Settlement } from './bill.ts';
+import { defaultItemName, displayName, formatMoney, itemName, parseCents, type Bill, type Item, type Settlement } from './bill.ts';
 
 const PERSON_COLORS = ['#a3be8c', '#88c0d0', '#ebcb8b', '#b48ead', '#d08770', '#8fbcbb', '#81a1c1', '#a9b4c6'];
 const LONGEST_NAME_IN_TWO_COLUMNS = 11;
@@ -24,7 +24,7 @@ function foldedItemHtml(bill: Bill, position: number): string {
   const item = bill.items[position];
   return `<div class="item">
     <button type="button" class="folded" ${controlAttributes(position, 'open')}>
-      <span class="item-name">${escapeHtml(item.name || defaultItemName(position))}</span>
+      <span class="item-name">${escapeHtml(itemName(item, position))}</span>
       <span>${formatMoney(parseCents(item.price))}</span>
       <small>${sharersHtml(bill, item)}</small>
     </button>
@@ -91,10 +91,6 @@ export function owedListHtml(bill: Bill, settlement: Settlement): string {
       `<li ${colorAttribute(position)}><span>${escapeHtml(displayName(bill, person))}</span><span>${formatMoney(settlement.shares[position])}</span></li>`,
   );
   return `<ul class="owed-list${hasLongName ? ' one-column' : ''}">${rows.join('')}</ul>`;
-}
-
-function defaultItemName(position: number): string {
-  return `Item ${position + 1}`;
 }
 
 // The id lets focus return to the same control after a redraw.

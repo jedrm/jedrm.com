@@ -17,6 +17,8 @@
 
 .bill-splitter button {
   cursor: pointer;
+  /* Quick taps on + must not zoom the page. */
+  touch-action: manipulation;
 }
 
 .bill-splitter :where(button, .stepper input, textarea, [tabindex]):focus-visible,
@@ -102,8 +104,9 @@ label .box {
   font-size: 1rem;
 }
 
+/* Not hidden, because screen readers announce only what changes in a line that is already there. */
 .note:empty {
-  display: none;
+  margin-top: 0;
 }
 
 .note.warning {
@@ -307,6 +310,16 @@ label .box {
   color: var(--color-night);
 }
 
+@media (forced-colors: active) {
+  .choices [aria-pressed="true"],
+  .choices [data-person][aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    /* Without this, the browser puts a page-colored box behind the letters and hides them. */
+    forced-color-adjust: none;
+  }
+}
+
 /* The bar with what each person owes */
 .bar {
   position: sticky;
@@ -344,10 +357,24 @@ label .box {
   font: 400 1.4rem/1.2 var(--font-serif);
 }
 
+/*
+  The band at the lower edge says that the list continues. A cover that scrolls along hides it at the end.
+  The band is a little smaller than the cover, or slivers of it would show where sizes are not whole pixels.
+*/
 .owed-list-frame {
-  max-height: 55vh;
+  max-height: max(30vh, calc(100vh - 14rem));
   margin-bottom: 0.4rem;
   overflow: auto;
+  background:
+    linear-gradient(var(--color-night), var(--color-night)) bottom / 100% 2rem no-repeat local,
+    linear-gradient(transparent, var(--color-fjord)) center bottom 2px / calc(100% - 4px) 1.6rem no-repeat scroll;
+}
+
+/* As a second max-height above, the build would drop the first one. */
+@supports (height: 1dvh) {
+  .owed-list-frame {
+    max-height: max(30vh, calc(100dvh - 14rem));
+  }
 }
 
 .owed-list {
