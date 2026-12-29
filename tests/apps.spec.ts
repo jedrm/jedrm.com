@@ -1,18 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
 import { doubleTextSize, expectLightAndSelfContained, expectNoSidewaysScroll } from './support/page-checks.ts';
+import { answerAsPokeApi } from './support/pokeapi.ts';
 
-const appNames = ['Bill splitter'];
+const appNames = ['Bill splitter', 'Random Pokémon'];
 
 const boxes = (page: Page) => page.getByRole('main').getByRole('listitem').getByRole('link');
 const box = (page: Page, name: string) => page.getByRole('main').getByRole('link', { name, exact: true });
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 const nextPage = (page: Page) => page.waitForResponse((response) => response.request().isNavigationRequest());
 
+test.beforeEach(({ page }) => answerAsPokeApi(page));
+
 test('lists the apps', async ({ page }) => {
   await page.goto('/apps/');
   await expect(page).toHaveTitle('Apps | Jed Rendo Magracia');
   await expect(heading(page)).toHaveText('Apps');
-  await expect(page.getByText('Everything runs in your browser. Nothing you type is sent or saved.')).toBeVisible();
+  await expect(page.getByText('Nothing you type is sent or saved.', { exact: true })).toBeVisible();
   await expect(boxes(page)).toHaveCount(appNames.length);
   for (const name of appNames) await expect(box(page, name)).toBeVisible();
 });
