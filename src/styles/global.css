@@ -56,7 +56,7 @@
 }
 
 @utility page-column {
-  @apply mx-auto w-full max-w-[70rem] px-[clamp(1.25rem,5vw,4rem)];
+  @apply mx-auto w-full max-w-[var(--column-width,70rem)] px-[clamp(1.25rem,5vw,4rem)];
 }
 
 @utility section-heading {

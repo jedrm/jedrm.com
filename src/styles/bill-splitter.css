@@ -1,0 +1,384 @@
+:root {
+  scroll-padding-top: 1rem;
+  /* Focus must never land behind the bar. The script keeps --bar-height up to date. */
+  scroll-padding-bottom: calc(var(--bar-height, 0px) + 1rem);
+}
+
+.bill-splitter {
+  --column-width: 42rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.bill-splitter main {
+  flex: 1;
+}
+
+.bill-splitter button {
+  cursor: pointer;
+}
+
+.bill-splitter :is(button, .stepper input, [tabindex]):focus-visible,
+.bill-splitter .box:focus-within {
+  outline: 3px solid var(--color-fjord);
+  outline-offset: 2px;
+}
+
+/* Form parts */
+.form-section {
+  padding-block: 1.4rem;
+  border-top: 2px solid var(--color-snow-shade);
+}
+
+.form-section:first-child {
+  border-top: 0;
+}
+
+.form-section h2 {
+  margin-bottom: 0.8rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.form-section label {
+  display: block;
+  font-size: 1rem;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  border: 2px solid var(--color-mountain-near);
+  border-radius: 0.4rem;
+  background: #fff;
+  font-size: 1.125rem;
+}
+
+label .box {
+  margin-top: 0.25rem;
+}
+
+.box > span {
+  padding-left: 0.7rem;
+}
+
+.bill-splitter .box input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem 0.7rem;
+  outline: 0;
+}
+
+.plain {
+  min-height: 2.75rem;
+  text-decoration: underline var(--color-fjord) 2px;
+  text-underline-offset: 0.22em;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+}
+
+.page-ends {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 2rem;
+  margin-top: 0;
+  padding-block: 1.5rem 3rem;
+}
+
+@media (max-width: 40rem) {
+  .page-ends {
+    padding-bottom: 2rem;
+  }
+}
+
+.note {
+  margin-top: 0.8rem;
+  font-size: 1rem;
+}
+
+.note:empty {
+  display: none;
+}
+
+.note.warning {
+  padding-left: 0.8rem;
+  border-left: 5px solid #d08770;
+}
+
+/* People */
+.stepper {
+  display: grid;
+  grid-template-columns: 3.2fr 4.5fr 3.2fr;
+  width: min(11.15rem, 100%);
+  border: 2px solid var(--color-mountain-near);
+  border-radius: 0.4rem;
+  background: #fff;
+}
+
+.stepper button {
+  min-height: 3rem;
+  font-size: 1.5rem;
+}
+
+.stepper input {
+  min-width: 0;
+  border-inline: 2px solid var(--color-mountain-near);
+  text-align: center;
+}
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+
+.names li {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding-left: 0.8rem;
+  border: 2px solid var(--color-snow-shade);
+  border-radius: 2rem;
+  font-size: 1rem;
+}
+
+.names .unnamed {
+  opacity: 0.75;
+}
+
+.names span {
+  min-width: 0;
+  padding-block: 0.35rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.names span:only-child {
+  padding-right: 0.8rem;
+}
+
+.names button {
+  flex: none;
+  width: 2.4rem;
+  height: 2.5rem;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.add-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.add-names .box {
+  flex: 1 1 9rem;
+}
+
+.add-names button {
+  min-height: 3rem;
+  padding: 0.2rem 1.1rem;
+  border: 2px solid var(--color-mountain-near);
+  border-radius: 0.4rem;
+}
+
+/* Items */
+.item {
+  border-top: 2px solid var(--color-snow-shade);
+}
+
+.item:first-child {
+  border-top: 0;
+}
+
+.folded {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  width: 100%;
+  padding-block: 0.7rem;
+  text-align: left;
+}
+
+.folded > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.folded .item-name {
+  text-decoration: underline var(--color-fjord) 2px;
+  text-underline-offset: 0.22em;
+}
+
+.folded small {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+  opacity: 0.85;
+}
+
+.tag {
+  display: inline-block;
+  margin-right: 0.7rem;
+}
+
+.tag::before {
+  content: "";
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.35rem;
+  border: 1px solid var(--color-mountain-near);
+  border-radius: 0.15rem;
+  background: var(--person);
+}
+
+.item.open {
+  padding-block: 0.8rem 1rem;
+}
+
+.item-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.item-line .box {
+  flex: 0 1 7rem;
+}
+
+.item-line .box:first-child {
+  flex: 1 1 9rem;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.choices button {
+  max-width: 100%;
+  min-height: 2.6rem;
+  padding: 0.2rem 0.9rem;
+  border: 2px solid var(--color-mountain-near);
+  border-radius: 2rem;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.choices [aria-pressed="true"] {
+  background: var(--color-night);
+  color: var(--color-snow);
+}
+
+.choices [data-person][aria-pressed="true"] {
+  background: var(--person);
+  color: var(--color-night);
+}
+
+/* The bar with what each person owes */
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-block: 0.7rem;
+  background: var(--color-night);
+  color: var(--color-snow);
+  /* Covers the sliver that shows under the bar when its height is not a whole number of pixels. */
+  box-shadow: 0 1px var(--color-night);
+}
+
+.bill-splitter .bar :focus-visible {
+  outline-color: var(--color-gold);
+}
+
+.owed-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.8rem;
+}
+
+.owed-row li {
+  min-width: 0;
+  padding-top: 0.25rem;
+  border-top: 6px solid var(--person);
+  font-size: 1rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.owed-row strong {
+  display: block;
+  font: 400 1.4rem/1.2 var(--font-serif);
+}
+
+.owed-list-frame {
+  max-height: 55vh;
+  margin-bottom: 0.4rem;
+  overflow: auto;
+}
+
+.owed-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.6rem, 1fr));
+  column-gap: 1.6rem;
+}
+
+.owed-list.one-column {
+  grid-template-columns: 1fr;
+}
+
+.owed-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-width: 0;
+  padding-block: 0.4rem;
+  border-bottom: 2px solid var(--color-mountain-mid);
+  font-size: 1rem;
+}
+
+.owed-list span:first-child {
+  min-width: 0;
+  padding-left: 0.5rem;
+  border-left: 6px solid var(--person);
+  overflow-wrap: anywhere;
+}
+
+.owed-list span:last-child {
+  flex: none;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.8rem;
+  text-align: left;
+}
+
+.toggle::after {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border: solid currentColor;
+  border-width: 3px 0 0 3px;
+  transform: translateY(0.15rem) rotate(45deg);
+}
+
+.toggle[aria-expanded="true"]::after {
+  transform: translateY(-0.15rem) rotate(225deg);
+}

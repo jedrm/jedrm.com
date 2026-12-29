@@ -1,0 +1,333 @@
+import { expect, test, type Locator, type Page, type Response } from '@playwright/test';
+import { addItem, enterDinner, openBillSplitter } from './support/bill-page.ts';
+
+const longNames = [
+  'Alexandria Montgomery-Fitzgerald', 'Christopher Vandenberg', 'Wolfeschlegelsteinhausen', 'Bartholomew Featherstonehaugh',
+  'Leo', 'Kai Nakamura', 'Noor', 'Eli', 'Zoe Papadopoulou', 'Ravi Subramaniam', 'Iris', 'Theo',
+];
+
+const totalBox = (page: Page) => page.getByRole('textbox', { name: 'Total you paid, with tax and tip' });
+const countBox = (page: Page) => page.getByRole('textbox', { name: 'Number of people' });
+const namesBox = (page: Page) => page.getByRole('textbox', { name: 'Add names' });
+const people = (page: Page) => page.getByRole('list', { name: 'People' }).getByRole('listitem');
+const itemBox = (page: Page, number: number) => page.getByRole('textbox', { name: `Item ${number}`, exact: true });
+const priceBox = (page: Page, number: number) => page.getByRole('textbox', { name: `Price of item ${number}`, exact: true });
+const choice = (page: Page, name: string) =>
+  page.getByRole('group', { name: 'Who had item' }).getByRole('button', { name, exact: true });
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const bar = (page: Page) => page.getByRole('region', { name: 'What each person owes' });
+const amounts = (page: Page) => bar(page).getByRole('listitem');
+
+async function addNames(page: Page, names: string) {
+  await namesBox(page).fill(names);
+  await namesBox(page).press('Enter');
+}
+
+async function typeCount(page: Page, count: string) {
+  await countBox(page).selectText();
+  await countBox(page).pressSequentially(count);
+}
+
+async function tabTo(page: Page, control: Locator) {
+  const isFocused = () => control.evaluateAll((matches) => matches.includes(document.activeElement as HTMLElement));
+  for (let presses = 0; presses < 30 && !(await isFocused()); presses++) await page.keyboard.press('Tab');
+  await expect(control).toBeFocused();
+}
+
+async function expectStartingState(page: Page) {
+  await expect(totalBox(page)).toHaveValue('');
+  await expect(countBox(page)).toHaveValue('2');
+  await expect(people(page)).toContainText(['Person 1', 'Person 2']);
+  await expect(people(page)).toHaveCount(2);
+  await expect(page.getByRole('main').getByRole('button', { name: '$' })).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: /^Item/ })).toHaveCount(0);
+  await expect(amounts(page)).toHaveText(['Person 1$0.00', 'Person 2$0.00']);
+}
+
+async function expectNoSidewaysScroll(page: Page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+async function expectNothingCutInBar(page: Page) {
+  const cutTexts = await bar(page).locator('li, li *').evaluateAll((parts) =>
+    parts.filter((part) => part.scrollWidth > part.clientWidth).map((part) => part.textContent),
+  );
+  expect(cutTexts).toEqual([]);
+}
+
+test.use({ viewport: { width: 375, height: 780 } });
+
+test('has a title and a heading', async ({ page }) => {
+  await openBillSplitter(page);
+  await expect(page).toHaveTitle('Bill splitter | Jed Rendo Magracia');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bill splitter');
+});
+
+test('splits the known dinner', async ({ page }) => {
+  await openBillSplitter(page);
+  await enterDinner(page);
+  await expect(amounts(page)).toHaveText(['Jed$26.64', 'Ana$28.57', 'Sam$35.00']);
+  await expect(page.getByText(
+    'The items add up to $70.00. The other $20.21 is tax, tip and fees, shared in proportion to what each person had.',
+  )).toBeVisible();
+});
+
+test('starts empty', async ({ page }) => {
+  await openBillSplitter(page);
+  await expectStartingState(page);
+});
+
+test('splits evenly when there are no items', async ({ page }) => {
+  await openBillSplitter(page);
+  await totalBox(page).fill('100');
+  await addNames(page, 'Ana, Ben, Cy');
+  await expect(amounts(page)).toHaveText(['Ana$33.34', 'Ben$33.33', 'Cy$33.33']);
+});
+
+test('a new item belongs to everyone until someone is picked', async ({ page }) => {
+  await openBillSplitter(page);
+  await addNames(page, 'Ana, Ben');
+  await button(page, 'Add an item').click();
+  await expect(choice(page, 'Everyone')).toHaveAttribute('aria-pressed', 'true');
+  await choice(page, 'Ana').click();
+  await expect(choice(page, 'Ana')).toHaveAttribute('aria-pressed', 'true');
+  await expect(choice(page, 'Everyone')).toHaveAttribute('aria-pressed', 'false');
+  await choice(page, 'Everyone').click();
+  await expect(choice(page, 'Everyone')).toHaveAttribute('aria-pressed', 'true');
+  await expect(choice(page, 'Ana')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('only one item is open at a time', async ({ page }) => {
+  await openBillSplitter(page);
+  await addNames(page, 'Ana, Ben');
+  await addItem(page, { name: 'Ramen', price: '17.5', sharers: ['Ana'] });
+  await addItem(page, { name: 'Gyoza', price: '9.50' });
+  await page.getByRole('button', { name: 'Ramen' }).click();
+  await expect(priceBox(page, 1)).toHaveValue('17.5');
+  await page.getByRole('button', { name: 'Gyoza' }).click();
+  await expect(priceBox(page, 2)).toBeVisible();
+  await expect(priceBox(page, 1)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Ramen' })).toHaveText(/Ramen\s*\$17\.50\s*Ana/);
+});
+
+test('typing a new number of people keeps every name', async ({ page }) => {
+  await openBillSplitter(page);
+  await addNames(page, 'Jed, Ana, Sam');
+  await typeCount(page, '12');
+  await countBox(page).press('Enter');
+  await expect(people(page)).toHaveCount(12);
+  await expect(people(page)).toContainText(['Jed', 'Ana', 'Sam', 'Person 4']);
+});
+
+test.describe('on a small phone', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test('whole amounts for four people on a small phone', async ({ page }) => {
+    await openBillSplitter(page);
+    await addNames(page, 'Ana, Ben, Cy, Di');
+    const listButton = button(page, 'See what all 4 people owe');
+    for (const [total, share] of [['90', '$22.50'], ['800', '$200.00'], ['4900', '$1,225.00']]) {
+      await totalBox(page).fill(total);
+      if (await listButton.isVisible()) await listButton.click();
+      await expect(amounts(page)).toHaveText(['Ana', 'Ben', 'Cy', 'Di'].map((name) => name + share));
+      await expectNothingCutInBar(page);
+    }
+  });
+
+  test('long names are shown whole', async ({ page }) => {
+    await openBillSplitter(page);
+    await totalBox(page).fill('406.60');
+    await addNames(page, longNames.join(', '));
+    await button(page, 'See what all 12 people owe').click();
+    await expect(amounts(page)).toHaveCount(12);
+    for (const [position, name] of longNames.entries()) await expect(amounts(page).nth(position)).toContainText(name);
+    await expectNothingCutInBar(page);
+    const overflows = await bar(page).locator('li, li *').evaluateAll((parts) =>
+      parts.map((part) => getComputedStyle(part).textOverflow),
+    );
+    expect(new Set(overflows)).toEqual(new Set(['clip']));
+    await expectNoSidewaysScroll(page);
+  });
+
+  test('works with 99 people', async ({ page }) => {
+    await openBillSplitter(page);
+    await typeCount(page, '250');
+    await countBox(page).press('Enter');
+    await expect(countBox(page)).toHaveValue('99');
+    await button(page, 'See what all 99 people owe').click();
+    await expect(amounts(page)).toHaveCount(99);
+    await expectNoSidewaysScroll(page);
+    await amounts(page).last().scrollIntoViewIfNeeded();
+    await expect(amounts(page).last()).toBeInViewport();
+    await expect(amounts(page).first()).not.toBeInViewport();
+    await expect(button(page, 'Hide')).toBeInViewport();
+  });
+});
+
+test('the bar shows amounts directly only where every name fits', async ({ page }) => {
+  await openBillSplitter(page);
+  await addNames(page, 'Alexandria, Christopher, Bartholomew, Wolfgang');
+  const listButton = button(page, 'See what all 4 people owe');
+  await expect(listButton).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 780 });
+  await expect(listButton).toBeHidden();
+  await expect(amounts(page)).toHaveCount(4);
+  await page.setViewportSize({ width: 375, height: 780 });
+  await expect(listButton).toBeVisible();
+});
+
+test('names are shown exactly as typed', async ({ page }) => {
+  await openBillSplitter(page);
+  const names = ['<b>Al</b>', '"Jo" & Co'];
+  await addNames(page, names.join(', '));
+  await button(page, 'Add an item').click();
+  for (const [position, name] of names.entries()) {
+    await expect(people(page).nth(position)).toContainText(name);
+    await expect(button(page, `Remove ${name}`)).toBeVisible();
+    await expect(choice(page, name)).toBeVisible();
+    await expect(amounts(page).nth(position)).toContainText(name);
+  }
+  await itemBox(page, 1).fill('<b>"Soup" & rice</b>');
+  await choice(page, names[1]).click();
+  await expect(itemBox(page, 1)).toHaveValue('<b>"Soup" & rice</b>');
+  await button(page, 'Done').click();
+  await expect(page.getByRole('button', { name: '<b>"Soup" & rice</b>' })).toContainText(names[1]);
+  await expect(page.locator('main b, main img')).toHaveCount(0);
+});
+
+test.describe('on a short screen', () => {
+  test.use({ viewport: { width: 375, height: 600 } });
+
+  test('the bar never covers the control in focus', async ({ page }) => {
+    await openBillSplitter(page);
+    await enterDinner(page);
+    await button(page, 'Add an item').click();
+    await totalBox(page).focus();
+    const isAtTheEnd = () => button(page, 'Clear everything').evaluate((end) => end === document.activeElement);
+    for (let presses = 0; presses < 40 && !(await isAtTheEnd()); presses++) {
+      await page.keyboard.press('Tab');
+      const { name, focusedBottom } = await page.evaluate(() => {
+        const focused = document.activeElement!;
+        return { name: focused.outerHTML, focusedBottom: focused.getBoundingClientRect().bottom };
+      });
+      const barTop = (await bar(page).boundingBox())!.y;
+      expect(focusedBottom, name).toBeLessThanOrEqual(barTop);
+    }
+    await expect(button(page, 'Clear everything')).toBeFocused();
+  });
+});
+
+test('works with only the keyboard', async ({ page }) => {
+  await openBillSplitter(page);
+  await tabTo(page, totalBox(page));
+  await page.keyboard.type('30');
+  await tabTo(page, namesBox(page));
+  await page.keyboard.type('Ana, Ben');
+  await page.keyboard.press('Enter');
+  await tabTo(page, button(page, 'Add an item'));
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Ramen');
+  await tabTo(page, priceBox(page, 1));
+  await page.keyboard.type('20');
+  await tabTo(page, choice(page, 'Ben'));
+  await page.keyboard.press('Space');
+  await expect(amounts(page)).toHaveText(['Ana$0.00', 'Ben$30.00']);
+});
+
+test('keeps focus after a change', async ({ page }) => {
+  await openBillSplitter(page);
+  await button(page, 'One more').click();
+  await expect(button(page, 'One more')).toBeFocused();
+  await button(page, 'Add an item').click();
+  await expect(itemBox(page, 1)).toBeFocused();
+  await choice(page, 'Person 2').click();
+  await expect(choice(page, 'Person 2')).toBeFocused();
+  await button(page, 'Remove item 1').click();
+  await expect(button(page, 'Add an item')).toBeFocused();
+});
+
+test('removing people keeps focus nearby', async ({ page }) => {
+  await openBillSplitter(page);
+  await addNames(page, 'Ana, Ben, Cy');
+  await button(page, 'Remove Ana').click();
+  await expect(button(page, 'Remove Ben')).toBeFocused();
+  await button(page, 'Remove Cy').click();
+  await expect(people(page)).toHaveText(['Ben']);
+  await expect(button(page, 'One more')).toBeFocused();
+});
+
+// Leaving the count box applies the number, which moves everything below it.
+for (const { device, hasTouch } of [{ device: 'mouse', hasTouch: false }, { device: 'finger', hasTouch: true }]) {
+  test.describe(`with a ${device}`, () => {
+    test.use({ hasTouch });
+
+    test(`the press that ends typing the count still works with a ${device}`, async ({ page }) => {
+      await openBillSplitter(page);
+      await typeCount(page, '12');
+      const { x, y, width, height } = (await button(page, 'Add an item').boundingBox())!;
+      const [middleX, middleY] = [x + width / 2, y + height / 2];
+      if (hasTouch) await page.touchscreen.tap(middleX, middleY);
+      else await page.mouse.click(middleX, middleY, { delay: 100 });
+      await expect(people(page)).toHaveCount(12);
+      await expect(itemBox(page, 1)).toBeFocused();
+    });
+  });
+}
+
+test('clear everything starts over', async ({ page }) => {
+  await openBillSplitter(page);
+  await enterDinner(page);
+  await button(page, 'Clear everything').click();
+  await expectStartingState(page);
+});
+
+test('a refresh starts over, and typing sends and stores nothing', async ({ page }) => {
+  await openBillSplitter(page);
+  await page.waitForLoadState('networkidle');
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await enterDinner(page);
+  await page.getByRole('button', { name: 'Ramen' }).click();
+  expect(requests).toEqual([]);
+  expect(page.url()).not.toMatch(/[?#]/);
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie])).toEqual([0, 0, '']);
+  await expect(page.locator('input:not([autocomplete="off"])')).toHaveCount(0);
+  await page.reload();
+  await expectStartingState(page);
+});
+
+test('is light and self-contained', async ({ page, baseURL }) => {
+  const responses: Response[] = [];
+  page.on('response', (response) => responses.push(response));
+  const response = await page.goto('/apps/bill-splitter/', { waitUntil: 'networkidle' });
+  expect(response!.status()).toBe(200);
+  expect(responses.filter((response) => !response.url().startsWith(baseURL!))).toEqual([]);
+  const sizes: number[] = await Promise.all(responses.map(async (response) => (await response.body()).length));
+  expect(sizes.reduce((total, size) => total + size, 0)).toBeLessThan(100_000);
+});
+
+for (const width of [320, 375]) {
+  test(`does not scroll sideways at ${width} px with text at twice the size`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 667 });
+    await openBillSplitter(page);
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    await enterDinner(page);
+    await page.getByRole('button', { name: 'Ramen' }).click();
+    await expectNoSidewaysScroll(page);
+  });
+}
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('says it needs JavaScript', async ({ page }) => {
+    await page.goto('/apps/bill-splitter/');
+    // getByText ignores everything inside a noscript element.
+    const message = page.getByRole('main').getByRole('paragraph');
+    await expect(message).toHaveText('The bill splitter needs JavaScript, because it works everything out in your browser.');
+    await expect(message).toBeVisible();
+    await expect(page.getByRole('textbox')).toHaveCount(0);
+    await expect(page.getByRole('button')).toHaveCount(0);
+  });
+});
