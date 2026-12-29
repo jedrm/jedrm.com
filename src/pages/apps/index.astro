@@ -1,0 +1,81 @@
+---
+import NightSky from '../../components/NightSky.astro';
+import ReceiptScene from '../../components/ReceiptScene.astro';
+import Layout from '../../layouts/Layout.astro';
+
+const apps = [{ name: 'Bill splitter', address: '/apps/bill-splitter/', Scene: ReceiptScene }];
+---
+
+<Layout title="Apps | Jed Rendo Magracia" description="Small apps that run in your browser.">
+  <NightSky heading="Apps" size="short">
+    <p>Everything runs in your browser. Nothing you type is sent or saved.</p>
+  </NightSky>
+  <main class="page-column pt-8">
+    <ul class="boxes">
+      {
+        apps.map(({ name, address, Scene }) => (
+          <li>
+            <a href={address}>
+              <Scene />
+              <span>{name}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="pt-8 pb-12">
+      <a href="/">Jed’s home page</a>
+    </p>
+  </main>
+</Layout>
+
+<style>
+  .boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr));
+    gap: 1rem;
+  }
+
+  .boxes a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 0.4rem;
+    background: var(--color-night);
+    color: var(--color-snow);
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    line-height: 1.15;
+    text-decoration: none;
+  }
+
+  .boxes a:hover,
+  .boxes a:focus-visible {
+    outline: 3px solid var(--color-fjord);
+    outline-offset: 3px;
+  }
+
+  .boxes :global(svg) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+
+  .boxes span {
+    flex: 1;
+    padding: 0.75rem 0.8rem 0.9rem;
+    background: var(--color-mountain-far);
+  }
+
+  @media (min-width: 48rem) {
+    .boxes {
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      gap: 1.5rem;
+    }
+
+    .boxes a {
+      font-size: 1.7rem;
+    }
+  }
+</style>

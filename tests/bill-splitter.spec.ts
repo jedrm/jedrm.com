@@ -1,5 +1,6 @@
-import { expect, test, type Locator, type Page, type Response } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { addItem, enterDinner, openBillSplitter } from './support/bill-page.ts';
+import { doubleTextSize, expectLightAndSelfContained, expectNoSidewaysScroll } from './support/page-checks.ts';
 
 const longNames = [
   'Alexandria Montgomery-Fitzgerald', 'Christopher Vandenberg', 'Wolfeschlegelsteinhausen', 'Bartholomew Featherstonehaugh',
@@ -50,11 +51,6 @@ async function expectStartingState(page: Page) {
   await expect(page.getByRole('main').getByRole('button', { name: '$' })).toHaveCount(0);
   await expect(page.getByRole('textbox', { name: /^Item/ })).toHaveCount(0);
   await expect(amounts(page)).toHaveText(['Person 1$0.00', 'Person 2$0.00']);
-}
-
-async function expectNoSidewaysScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
 }
 
 async function expectNothingCutInBar(page: Page) {
@@ -340,20 +336,14 @@ test('a refresh starts over, and typing sends and stores nothing', async ({ page
 });
 
 test('is light and self-contained', async ({ page, baseURL }) => {
-  const responses: Response[] = [];
-  page.on('response', (response) => responses.push(response));
-  const response = await page.goto('/apps/bill-splitter/', { waitUntil: 'networkidle' });
-  expect(response!.status()).toBe(200);
-  expect(responses.filter((response) => !response.url().startsWith(baseURL!))).toEqual([]);
-  const sizes: number[] = await Promise.all(responses.map(async (response) => (await response.body()).length));
-  expect(sizes.reduce((total, size) => total + size, 0)).toBeLessThan(100_000);
+  await expectLightAndSelfContained(page, '/apps/bill-splitter/', baseURL!);
 });
 
 for (const width of [320, 375]) {
   test(`does not scroll sideways at ${width} px with text at twice the size`, async ({ page }) => {
     await page.setViewportSize({ width, height: 667 });
     await openBillSplitter(page);
-    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    await doubleTextSize(page);
     await enterDinner(page);
     await page.getByRole('button', { name: 'Ramen' }).click();
     await expectNoSidewaysScroll(page);

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectNoSidewaysScroll } from './support/page-checks.ts';
 
 const unknownAddress = '/apps/no-such-app';
 
@@ -22,8 +23,7 @@ test('an unknown address several levels deep keeps its look', async ({ page }) =
 test('the not found page fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto(unknownAddress);
-  const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(contentWidth).toBeLessThanOrEqual(320);
+  await expectNoSidewaysScroll(page);
 });
 
 test('the heading is readable when lettering is blocked', async ({ page }) => {
