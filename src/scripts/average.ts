@@ -4,5 +4,5 @@ export function average(numbers: number[]): number {
 }
 
 export function largest(numbers: number[]): number {
-  return Math.min(...numbers);
+  return Math.max(...numbers);
 }
