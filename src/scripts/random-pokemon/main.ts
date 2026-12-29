@@ -2,7 +2,7 @@ import { idsToPickFrom, pickId, toggleGeneration } from './choice.ts';
 import { loadGenerations, loadPokemon, type Generation, type Pokemon } from './pokeapi.ts';
 import { detailsHtml, generationButtonsHtml, statsHtml } from './view.ts';
 
-const GENERATE_LABELS = { ready: 'Generate a Pokémon', loading: 'Finding a Pokémon…' };
+const GENERATE_LABELS = { ready: 'Generate a Pokémon', loading: 'Finding a Pokémon…', failed: 'Try again' };
 
 const choices = byId('choices');
 const generationButtons = byId('generations');
@@ -12,6 +12,7 @@ const details = byId('details');
 const pictureFrame = byId('picture-frame');
 const pictureToggle = byId('toggle-picture');
 const stats = byId('stats');
+const unavailable = byId('unavailable');
 const status = byId('status');
 const generateButton = byId('generate');
 
@@ -38,8 +39,15 @@ void load(showGenerations);
 
 async function load(work: () => Promise<void>) {
   startLoading();
-  await work();
-  finishLoading();
+  try {
+    await work();
+    unavailable.hidden = true;
+    finishLoading('ready');
+  } catch (error) {
+    console.warn(error);
+    showUnavailable();
+    finishLoading('failed');
+  }
 }
 
 // Not disabled while loading, because that would take keyboard focus away from the button.
@@ -51,10 +59,17 @@ function startLoading() {
   status.textContent = '';
 }
 
-function finishLoading() {
+function finishLoading(outcome: 'ready' | 'failed') {
   isLoading = false;
   generateButton.removeAttribute('aria-disabled');
-  generateButton.textContent = GENERATE_LABELS.ready;
+  generateButton.textContent = GENERATE_LABELS[outcome];
+}
+
+function showUnavailable() {
+  result.hidden = true;
+  unavailable.hidden = false;
+  unavailable.scrollIntoView({ block: 'nearest' });
+  status.textContent = [...unavailable.children].map(({ textContent }) => textContent).join('. ');
 }
 
 async function showGenerations() {
@@ -81,6 +96,7 @@ function drawChoices() {
 }
 
 async function showNextPokemon() {
+  if (generations.length === 0) await showGenerations();
   pokemon = await loadPokemon(pickId(idsToPickFrom(generations, chosenNumbers), pokemon?.id));
   isPictureShown = false;
   drawPokemon(pokemon);
@@ -102,10 +118,19 @@ function drawPicture() {
 }
 
 function createPicture({ name, pictureAddress }: Pokemon): HTMLElement {
+  if (!pictureAddress) return createMissingPictureNote();
   const picture = document.createElement('img');
   picture.alt = name;
+  // Does nothing if the picture has already left the page, so a late failure can't touch the next Pokémon.
+  picture.addEventListener('error', () => picture.replaceWith(createMissingPictureNote()));
   picture.src = pictureAddress;
   return picture;
+}
+
+function createMissingPictureNote(): HTMLElement {
+  const note = document.createElement('p');
+  note.textContent = 'The picture isn’t available right now.';
+  return note;
 }
 
 function createHiddenMark(): HTMLElement {

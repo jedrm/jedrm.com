@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import { doubleTextSize, expectLight, expectNoSidewaysScroll, tabTo } from './support/page-checks.ts';
 import {
   answerAsPokeApi,
@@ -11,6 +11,7 @@ import {
   longName,
   openRandomPokemon,
   PICTURES,
+  pokemonAnswer,
 } from './support/pokeapi.ts';
 
 const generationButtons = (page: Page) => page.getByRole('group', { name: 'Generations' }).getByRole('button');
@@ -22,6 +23,9 @@ const result = (page: Page) => page.getByRole('region', { name: 'Your Pokémon' 
 const pokemonName = (page: Page) => result(page).getByRole('heading', { level: 2 });
 const picture = (page: Page) => result(page).getByRole('img');
 const status = (page: Page) => page.getByRole('status');
+const unavailableMessage = (page: Page) => page.getByRole('heading', { name: 'This app isn’t available right now' });
+const unavailablePicture = (page: Page) => result(page).getByText('The picture isn’t available right now.', { exact: true });
+const tryAgainButton = (page: Page) => button(page, 'Try again');
 
 async function choose(page: Page, ...generations: string[]) {
   for (const generation of generations) await button(page, generation).click();
@@ -289,6 +293,121 @@ test('also opens without the final slash', async ({ page }) => {
   const response = await page.goto('/apps/random-pokemon');
   expect(response!.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Random Pokémon');
+});
+
+const outages: { name: string; fail: (route: Route) => Promise<void> }[] = [
+  { name: 'the connection drops', fail: (route) => route.abort() },
+  { name: 'PokeAPI answers with an error', fail: (route) => route.fulfill({ status: 500 }) },
+  {
+    name: 'a Wi-Fi sign-in page answers instead',
+    fail: (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<h1>Welcome to the hotel</h1>',
+        headers: { 'access-control-allow-origin': '*' },
+      }),
+  },
+];
+
+for (const { name, fail } of outages) {
+  test(`says it isn’t available when ${name}`, async ({ page }) => {
+    await openRandomPokemon(page);
+    await choose(page, '2 Johto');
+    await generate(page);
+    await page.route(`${API}**`, fail);
+    await generateButton(page).click();
+    await expect(unavailableMessage(page)).toBeInViewport();
+    const explanation = 'PokeAPI, where the Pokémon come from, isn’t responding. Please try again in a little while.';
+    await expect(page.getByText(explanation, { exact: true })).toBeVisible();
+    await expect(status(page)).toHaveText(`This app isn’t available right now. ${explanation}`);
+    await expect(result(page)).toHaveCount(0);
+    await expect(tryAgainButton(page)).toBeVisible();
+    await expect(pressedGenerations(page)).toHaveText(['2 Johto']);
+  });
+}
+
+test('gives up after 8 seconds', async ({ page }) => {
+  await openRandomPokemon(page);
+  await holdRequests(page, `${API}**`);
+  await generateButton(page).click();
+  await page.waitForTimeout(6000);
+  await expect(busyButton(page)).toBeVisible();
+  await expect(unavailableMessage(page)).toBeVisible({ timeout: 4000 });
+});
+
+test('recovers with Try again', async ({ page }) => {
+  await openRandomPokemon(page);
+  await choose(page, '3 Hoenn');
+  await page.route(`${API}**`, (route) => route.abort());
+  await generateButton(page).click();
+  await expect(unavailableMessage(page)).toBeVisible();
+  await page.unroute(`${API}**`);
+  await answerAsPokeApi(page);
+  await tryAgainButton(page).click();
+  await expect(pokemonName(page)).toHaveText(awkwardName);
+  await expect(unavailableMessage(page)).toHaveCount(0);
+  await expect(generateButton(page)).toBeVisible();
+});
+
+test('says so when it fails as the page opens, and recovers', async ({ page }) => {
+  await page.route(`${API}**`, (route) => route.abort());
+  await page.goto('/apps/random-pokemon/');
+  await expect(unavailableMessage(page)).toBeVisible();
+  await expect(generationButtons(page)).toHaveCount(0);
+  await page.unroute(`${API}**`);
+  await answerAsPokeApi(page);
+  await tryAgainButton(page).click();
+  await expect(result(page)).toBeVisible();
+  await expect(pressedGenerations(page)).toHaveText(['All']);
+  await expect(unavailableMessage(page)).toHaveCount(0);
+});
+
+test('keeps the Pokémon when only the picture fails', async ({ page }) => {
+  await openRandomPokemon(page);
+  await generate(page);
+  const failPicture = (route: Route) => route.abort();
+  await page.route(`${PICTURES}**`, failPicture);
+  await button(page, 'Show picture').click();
+  await expect(unavailablePicture(page)).toBeVisible();
+  await expect(pokemonName(page)).toBeVisible();
+  await page.unroute(`${PICTURES}**`, failPicture);
+  await button(page, 'Hide picture').click();
+  await expect(unavailablePicture(page)).toHaveCount(0);
+  await button(page, 'Show picture').click();
+  await expect(picture(page)).toBeVisible();
+});
+
+test('says so when there is no picture', async ({ page }) => {
+  await openRandomPokemon(page);
+  await choose(page, '3 Hoenn');
+  const sprites = { other: { home: { front_default: null } } };
+  await page.route(`${API}pokemon/6`, (route) => answerJson(route, { ...pokemonAnswer(6), sprites }));
+  const pictureRequests = recordRequests(page, PICTURES);
+  await generate(page);
+  await button(page, 'Show picture').click();
+  await expect(unavailablePicture(page)).toBeVisible();
+  expect(pictureRequests).toEqual([]);
+});
+
+test('an old picture’s failure doesn’t touch the new Pokémon', async ({ page }) => {
+  await openRandomPokemon(page);
+  await generate(page);
+  let failOldPicture = () => {};
+  const oldPictureFailed = new Promise<void>((resolve) => {
+    void page.route(`${PICTURES}**`, (route) => {
+      failOldPicture = () => void route.abort().then(resolve);
+    });
+  });
+  const oldPictureRequested = page.waitForRequest(`${PICTURES}**`);
+  await button(page, 'Show picture').click();
+  await oldPictureRequested;
+  await generate(page);
+  failOldPicture();
+  await oldPictureFailed;
+  await page.waitForTimeout(200);
+  await expect(button(page, 'Show picture')).toBeVisible();
+  await expect(unavailablePicture(page)).toHaveCount(0);
+  await expect(result(page).getByText('?', { exact: true })).toBeVisible();
 });
 
 test.describe('without JavaScript', () => {
