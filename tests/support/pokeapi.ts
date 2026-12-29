@@ -10,13 +10,15 @@ interface MadeUpPokemon {
   isLegendary?: boolean;
 }
 
+// The widest real name so far.
+export const widestName = 'Crabominable';
 export const longName = 'Wolfeschlegelsteinhausenbergerdorff';
 export const awkwardName = 'Farfetch’d <b>& "Co"</b>';
 
 const pokemon: Record<number, MadeUpPokemon> = {
   1: { name: 'Budling', types: ['grass', 'poison'], abilities: ['quick-feet', 'moody'] },
   2: { name: 'Kingling', isLegendary: true },
-  3: { name: 'Pipling' },
+  3: { name: widestName },
   4: { name: 'Fernling' },
   5: { name: longName, abilities: ['a', 'b', 'c'].map((ending) => longName.toLowerCase() + ending) },
   6: { name: awkwardName },

@@ -12,6 +12,7 @@ import {
   openRandomPokemon,
   PICTURES,
   pokemonAnswer,
+  widestName,
 } from './support/pokeapi.ts';
 
 const generationButtons = (page: Page) => page.getByRole('group', { name: 'Generations' }).getByRole('button');
@@ -262,6 +263,18 @@ for (const { width, isTextDoubled } of [
       parts.filter((part) => part.scrollWidth > part.clientWidth + 1 && part.clientWidth > 0).map((part) => part.textContent),
     );
     expect(cutTexts).toEqual([]);
+  });
+}
+
+for (const width of [320, 640, 1280]) {
+  test(`the widest real name stays on one line at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openRandomPokemon(page);
+    await choose(page, '1 Kanto');
+    await generateUntil(page, 3);
+    await expect(pokemonName(page)).toHaveText(widestName);
+    const lines = await pokemonName(page).evaluate((heading) => heading.clientHeight / parseFloat(getComputedStyle(heading).lineHeight));
+    expect(Math.round(lines)).toBe(1);
   });
 }
 
