@@ -20,6 +20,16 @@ export async function addItem(page: Page, { name, price, sharers = [] }: ItemEnt
   await page.getByRole('button', { name: 'Done' }).click();
 }
 
+// The page ignores presses among the items for a moment after one opens.
+export async function waitOutOpeningPause(page: Page): Promise<void> {
+  await page.waitForTimeout(450);
+}
+
+export async function openItem(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name }).click();
+  await waitOutOpeningPause(page);
+}
+
 export async function enterDinner(page: Page): Promise<void> {
   await page.getByRole('textbox', { name: 'Total you paid, with tax and tip' }).fill('90.21');
   await page.getByRole('textbox', { name: 'Add names' }).fill('Jed, Ana, Sam');

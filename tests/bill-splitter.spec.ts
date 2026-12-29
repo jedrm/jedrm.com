@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addItem, enterDinner, openBillSplitter } from './support/bill-page.ts';
+import { addItem, enterDinner, openBillSplitter, openItem, waitOutOpeningPause } from './support/bill-page.ts';
 import { doubleTextSize, expectNoSidewaysScroll } from './support/page-checks.ts';
 
 const longNames = [
@@ -109,9 +109,9 @@ test('only one item is open at a time', async ({ page }) => {
   await addNames(page, 'Ana, Ben');
   await addItem(page, { name: 'Ramen', price: '17.5', sharers: ['Ana'] });
   await addItem(page, { name: 'Gyoza', price: '9.50' });
-  await page.getByRole('button', { name: 'Ramen' }).click();
+  await openItem(page, 'Ramen');
   await expect(priceBox(page, 1)).toHaveValue('17.5');
-  await page.getByRole('button', { name: 'Gyoza' }).click();
+  await openItem(page, 'Gyoza');
   await expect(priceBox(page, 2)).toBeVisible();
   await expect(priceBox(page, 1)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Ramen' })).toHaveText(/Ramen\s*\$17\.50\s*Ana/);
@@ -163,7 +163,7 @@ test('the line about an item left to everyone stays until someone chooses again'
   await button(page, 'One fewer').click();
   await button(page, 'One more').click();
   await expect(lostSharersLine(page)).toContainText('Udon');
-  await page.getByRole('button', { name: 'Udon' }).click();
+  await openItem(page, 'Udon');
   await expect(lostSharersLine(page)).toContainText('Udon');
   await choice(page, 'Ana').click();
   await expect(lostSharersLine(page)).toBeEmpty();
@@ -177,7 +177,7 @@ for (const { ending, end } of [
     await openBillSplitter(page);
     await enterDinner(page);
     await button(page, 'One fewer').click();
-    await page.getByRole('button', { name: 'Udon' }).click();
+    await openItem(page, 'Udon');
     await expect(lostSharersLine(page)).toContainText('Udon');
     await end(page);
     await expect(lostSharersLine(page)).toBeEmpty();
@@ -188,7 +188,7 @@ test('the buttons stay in place when choosing again ends the line above them', a
   await openBillSplitter(page);
   await enterDinner(page);
   await button(page, 'One fewer').click();
-  await page.getByRole('button', { name: 'Udon' }).click();
+  await openItem(page, 'Udon');
   const top = async () => (await choice(page, 'Ana').boundingBox())!.y;
   await choice(page, 'Ana').scrollIntoViewIfNeeded();
   const topBefore = await top();
@@ -203,7 +203,7 @@ test('the line about items left to everyone follows their names, exactly as type
   await addItem(page, { name: '', price: '5', sharers: ['Ben'] });
   await button(page, 'Remove Ben').click();
   await expect(lostSharersLine(page)).toHaveText(/: Item 1\.$/);
-  await page.getByRole('button', { name: 'Item 1' }).click();
+  await openItem(page, 'Item 1');
   await itemBox(page, 1).fill('<b>"Soup" & rice</b>');
   await expect(lostSharersLine(page)).toHaveText(/: <b>"Soup" & rice<\/b>\.$/);
   await expect(page.locator('main b')).toHaveCount(0);
@@ -415,9 +415,79 @@ test('holding Enter to open an item keeps who had it', async ({ page }) => {
   await page.getByRole('button', { name: 'Ramen' }).focus();
   await page.keyboard.down('Enter');
   await expect(choice(page, 'Everyone')).toBeFocused();
+  await waitOutOpeningPause(page);
   // A second press without letting go is what the browser sees as a repeat.
   await page.keyboard.down('Enter');
   await expect(choice(page, 'Ana')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('holding Enter on Done adds no item', async ({ page }) => {
+  await openBillSplitter(page);
+  await button(page, 'Add an item').click();
+  await button(page, 'Done').focus();
+  await page.keyboard.down('Enter');
+  await expect(button(page, 'Add an item')).toBeFocused();
+  await page.keyboard.down('Enter');
+  await expect(button(page, 'Add an item')).toBeFocused();
+  await expect(page.getByRole('textbox', { name: /^Item/ })).toHaveCount(0);
+});
+
+for (const { device, viewport, pressTwice } of [
+  {
+    device: 'mouse',
+    viewport: { width: 1280, height: 800 },
+    pressTwice: (page: Page, x: number, y: number) => page.mouse.dblclick(x, y, { delay: 40 }),
+  },
+  {
+    device: 'finger',
+    viewport: { width: 375, height: 780 },
+    pressTwice: async (page: Page, x: number, y: number) => {
+      await page.touchscreen.tap(x, y);
+      await page.touchscreen.tap(x, y);
+    },
+  },
+]) {
+  test.describe(`a double press with a ${device}`, () => {
+    test.use({ viewport, hasTouch: device === 'finger' });
+
+    test(`on an item right above the bar only opens it with a ${device}`, async ({ page }) => {
+      await openBillSplitter(page);
+      await addNames(page, 'Ana, Ben');
+      for (const name of ['Ramen', 'Gyoza', 'Udon', 'Sake', 'Tea']) {
+        await addItem(page, { name, price: '5', sharers: ['Ana'] });
+      }
+      const folded = page.getByRole('button', { name: 'Udon' });
+      const barTop = (await bar(page).boundingBox())!.y;
+      await folded.evaluate((item, top) => window.scrollBy(0, item.getBoundingClientRect().bottom - top), barTop);
+      const { x, y, height } = (await folded.boundingBox())!;
+      expect(Math.abs(y + height - barTop)).toBeLessThanOrEqual(1);
+      await pressTwice(page, x + 30, y + height / 2);
+      await expect(itemBox(page, 3)).toBeVisible();
+      await expect(choice(page, 'Ana')).toHaveAttribute('aria-pressed', 'true');
+      await expect(choice(page, 'Ben')).toHaveAttribute('aria-pressed', 'false');
+    });
+  });
+}
+
+test('someone can be picked soon after an item opens', async ({ page }) => {
+  await openBillSplitter(page);
+  await addItem(page, { name: 'Ramen', price: '17.50' });
+  await openItem(page, 'Ramen');
+  await choice(page, 'Person 2').click();
+  await expect(choice(page, 'Person 2')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('quick presses on one person pick and unpick them, even in a new item', async ({ page }) => {
+  await openBillSplitter(page);
+  await button(page, 'Add an item').click();
+  const pressedStates = await choice(page, 'Person 2').evaluate((person) => {
+    const press = () => {
+      document.getElementById(person.id)!.click();
+      return document.getElementById(person.id)!.ariaPressed;
+    };
+    return [press(), press(), press()];
+  });
+  expect(pressedStates).toEqual(['true', 'false', 'true']);
 });
 
 test('opening an item below a tall open one keeps its name in view', async ({ page }) => {
@@ -426,8 +496,8 @@ test('opening an item below a tall open one keeps its name in view', async ({ pa
   await countBox(page).press('Enter');
   await addItem(page, { name: 'Ramen', price: '17.50' });
   await addItem(page, { name: 'Gyoza', price: '9.50' });
-  await page.getByRole('button', { name: 'Ramen' }).click();
-  await page.getByRole('button', { name: 'Gyoza' }).click();
+  await openItem(page, 'Ramen');
+  await openItem(page, 'Gyoza');
   await expect(choice(page, 'Everyone')).toBeInViewport({ ratio: 1 });
   await expect(itemBox(page, 2)).toBeInViewport({ ratio: 1 });
 });
@@ -499,7 +569,7 @@ test('a refresh starts over, and typing sends and stores nothing', async ({ page
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
   await enterDinner(page);
-  await page.getByRole('button', { name: 'Ramen' }).click();
+  await openItem(page, 'Ramen');
   expect(requests).toEqual([]);
   expect(page.url()).not.toMatch(/[?#]/);
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie])).toEqual([0, 0, '']);
@@ -514,7 +584,7 @@ for (const width of [320, 375]) {
     await openBillSplitter(page);
     await doubleTextSize(page);
     await enterDinner(page);
-    await page.getByRole('button', { name: 'Ramen' }).click();
+    await openItem(page, 'Ramen');
     await expectNoSidewaysScroll(page);
   });
 }

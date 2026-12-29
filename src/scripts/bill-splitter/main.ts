@@ -15,6 +15,7 @@ import { itemsHtml, owedListHtml, owedRowHtml, peopleHtml } from './view.ts';
 
 const MOST_PEOPLE_IN_ROW = 4;
 const COPIED_MILLISECONDS = 2500;
+const OPENING_PAUSE_MILLISECONDS = 400;
 const COPY_LABELS = { ready: 'Copy who owes what', copied: 'Copied', failed: 'Couldn’t copy' };
 
 const totalBox = byId<HTMLInputElement>('total');
@@ -38,6 +39,7 @@ const copyStatus = byId('copy-status');
 
 let bill = createBill();
 let openItem: Item | undefined;
+let openedAt = -Infinity;
 let isListOpen = false;
 let countRedraw = Promise.resolve();
 // A copy that finishes after this has moved on is out of date.
@@ -75,13 +77,10 @@ items.addEventListener('input', ({ target }) => {
 });
 items.addEventListener('click', ({ target }) => {
   const button = (target as Element).closest('button');
-  if (button) itemActions[button.dataset.control!](bill.items[Number(button.dataset.item)], button);
-});
-// Opening an item moves focus to Everyone, which a held Enter would then press.
-items.addEventListener('keydown', (event) => {
-  if (event.repeat && event.key === 'Enter') event.preventDefault();
+  if (button && !isJustOpened()) itemActions[button.dataset.control!](bill.items[Number(button.dataset.item)], button);
 });
 addItemButton.addEventListener('click', addItem);
+for (const area of [items, addItemButton]) area.addEventListener('keydown', ignoreHeldEnter);
 byId('clear').addEventListener('click', startOver);
 listToggle.addEventListener('click', toggleList);
 for (const button of [copyButton, listCopyButton]) button.addEventListener('click', () => copyWhoOwesWhat(button));
@@ -92,6 +91,11 @@ document.fonts.addEventListener('loadingdone', fitBar);
 byId('bill').hidden = false;
 bar.hidden = false;
 drawBill();
+
+// Opening an item and Done both move focus to another button, which a held Enter would then press.
+function ignoreHeldEnter(event: KeyboardEvent) {
+  if (event.repeat && event.key === 'Enter') event.preventDefault();
+}
 
 function applyTypedCount() {
   const typedCount = Number.parseInt(countBox.value, 10);
@@ -146,6 +150,12 @@ function startEditing(item: Item) {
   // Folding a tall item above can push the start of this one off the screen.
   itemControl(item, 'name').scrollIntoView({ block: 'nearest' });
   moveFocus(itemControl(item, 'everyone'));
+  openedAt = performance.now();
+}
+
+// Opening can scroll a choice to where the item was, and the second press of a double tap would change who had it.
+function isJustOpened(): boolean {
+  return performance.now() - openedAt < OPENING_PAUSE_MILLISECONDS;
 }
 
 function unfold(item: Item) {
