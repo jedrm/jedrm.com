@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { doubleTextSize, expectLightAndSelfContained, expectNoSidewaysScroll } from './support/page-checks.ts';
 
 test('introduces Jed', async ({ page }) => {
   await page.goto('/');
@@ -20,8 +21,7 @@ test('links within the site work', async ({ page, request, baseURL }) => {
 test('fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
-  const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(contentWidth).toBeLessThanOrEqual(320);
+  await expectNoSidewaysScroll(page);
 });
 
 test.describe('without JavaScript', () => {
@@ -65,7 +65,9 @@ for (const area of ['banner', 'contentinfo'] as const) {
     const links = page.getByRole(area);
     await expect(links.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/jedrm');
     await expect(links.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/jedrm/');
-    for (const name of ['GitHub', 'LinkedIn']) {
+    await expect(links.getByRole('link', { name: 'Apps' })).toHaveAttribute('href', '/apps/');
+    await expect(links.getByRole('link')).toHaveText(['GitHub', 'LinkedIn', 'Apps']);
+    for (const name of ['GitHub', 'LinkedIn', 'Apps']) {
       await expect(links.getByRole('link', { name, exact: true }).locator('svg')).toBeVisible();
     }
   });
@@ -77,12 +79,7 @@ test('shows no phone number or email address', async ({ page }) => {
 });
 
 test('is light and self-contained', async ({ page, baseURL }) => {
-  const responses: import('@playwright/test').Response[] = [];
-  page.on('response', (response) => responses.push(response));
-  await page.goto('/', { waitUntil: 'networkidle' });
-  expect(responses.filter((response) => !response.url().startsWith(baseURL!))).toEqual([]);
-  const sizes: number[] = await Promise.all(responses.map(async (response) => (await response.body()).length));
-  expect(sizes.reduce((total, size) => total + size, 0)).toBeLessThan(100_000);
+  await expectLightAndSelfContained(page, '/', baseURL!);
   await expect(page.locator('script')).toHaveCount(1);
   await expect(page.locator('script[src]')).toHaveCount(0);
 });
@@ -103,8 +100,7 @@ test('hides the drawings from screen readers', async ({ page }) => {
 test('fits a wide screen', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(contentWidth).toBeLessThanOrEqual(1920);
+  await expectNoSidewaysScroll(page);
 });
 
 test('keeps the timeline dot between date and title where the layout switches', async ({ page }) => {
@@ -141,8 +137,7 @@ for (const width of [320, 375]) {
   test(`does not scroll sideways at ${width} px with text at twice the size`, async ({ page }) => {
     await page.setViewportSize({ width, height: 667 });
     await page.goto('/');
-    await page.addStyleTag({ content: 'html { font-size: 200% }' });
-    const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-    expect(contentWidth).toBeLessThanOrEqual(width);
+    await doubleTextSize(page);
+    await expectNoSidewaysScroll(page);
   });
 }

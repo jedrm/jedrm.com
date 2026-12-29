@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const address of ['/', '/apps/no-such-app']) {
+for (const address of ['/', '/apps/', '/apps/bill-splitter/', '/apps/no-such-app']) {
   test(`${address} has a tab icon`, async ({ page }) => {
     await page.goto(address);
     await expect(page.locator('link[rel="icon"][href="/favicon.ico"]')).toHaveAttribute('sizes', '32x32');

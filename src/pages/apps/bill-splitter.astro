@@ -1,0 +1,74 @@
+---
+import '../../styles/bill-splitter.css';
+import NightSky from '../../components/NightSky.astro';
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="Bill splitter | Jed Rendo Magracia" description="Split a bill by what each person had.">
+  <div class="bill-splitter">
+    <NightSky heading="Bill splitter" size="short" />
+    <main class="page-column">
+      <noscript>
+        <p class="form-section">The bill splitter needs JavaScript, because it works everything out in your browser.</p>
+      </noscript>
+      <div id="bill" hidden>
+        <section class="form-section">
+          <label>
+            Total you paid, with tax and tip
+            <span class="box">
+              <span aria-hidden="true">$</span>
+              <input id="total" inputmode="decimal" maxlength="10" placeholder="0.00" autocomplete="off" />
+            </span>
+          </label>
+        </section>
+        <section class="form-section">
+          <h2>Who’s splitting it?</h2>
+          <div class="stepper">
+            <button id="one-fewer" type="button" aria-label="One fewer">−</button>
+            <input id="count" inputmode="numeric" aria-label="Number of people" autocomplete="off" />
+            <button id="one-more" type="button" aria-label="One more">+</button>
+          </div>
+          <ul id="people" class="names" aria-label="People"></ul>
+          <p id="lost-sharers" class="note" role="status"></p>
+          <form id="add-names" class="add-names">
+            <span class="box">
+              <input
+                id="new-names"
+                aria-label="Add names"
+                placeholder="Add names, like Ana, Sam"
+                enterkeyhint="done"
+                autocomplete="off"
+              />
+            </span>
+            <button>Add</button>
+          </form>
+        </section>
+        <section class="form-section">
+          <h2>Who had what</h2>
+          <div id="items"></div>
+          <button id="add-item" class="plain" type="button">Add an item</button>
+          <p id="note" class="note"></p>
+          <button id="copy" class="copy" type="button" hidden></button>
+          <div id="blocked-copy" class="blocked-copy" hidden>
+            <p class="note">Your browser blocked it. Select this text and copy it instead.</p>
+            <textarea id="blocked-text" aria-label="Who owes what" autocomplete="off" readonly></textarea>
+          </div>
+          <span id="copy-status" class="sr-only" role="status"></span>
+        </section>
+        <div class="ends page-ends">
+          <a href="/apps/">All apps</a>
+          <button id="clear" class="plain" type="button">Clear everything</button>
+        </div>
+      </div>
+    </main>
+    <section id="bar" class="bar on-night" aria-label="What each person owes" hidden>
+      <div class="page-column">
+        <div id="owed-row"></div>
+        <div id="owed-list" class="owed-list-frame" role="group" aria-label="Amounts" tabindex="0"></div>
+        <button id="copy-from-list" class="copy" type="button" hidden></button>
+        <button id="toggle-list" class="toggle" type="button" aria-controls="owed-list"></button>
+      </div>
+    </section>
+  </div>
+  <script src="../../scripts/bill-splitter/main.ts"></script>
+</Layout>
