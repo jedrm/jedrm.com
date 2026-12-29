@@ -1,0 +1,164 @@
+:root {
+  --bar-height: 4.6rem;
+}
+
+/* The Pokémon */
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.2rem 2rem;
+  padding-block: 1.6rem 2.5rem;
+  border-top: 2px solid var(--color-snow-shade);
+}
+
+.result h2 {
+  margin-bottom: 0.4rem;
+  font-size: clamp(2.4rem, 9vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+  margin-top: 0.8rem;
+}
+
+.types li::before {
+  content: "";
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.45rem;
+  border: 1px solid var(--color-mountain-near);
+  border-radius: 0.15rem;
+  background: var(--type);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.15rem 1.2rem;
+  margin-top: 0.8rem;
+  font-size: 1rem;
+}
+
+.facts dt {
+  color: var(--color-mountain-near);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: auto 2.2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+  font-size: 1rem;
+}
+
+.stats div {
+  display: contents;
+}
+
+.stats dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats div::after {
+  content: "";
+  height: 0.7rem;
+  border-radius: 0.15rem;
+  background: linear-gradient(var(--color-fjord), var(--color-fjord)) 0 / var(--share) 100% no-repeat var(--color-snow-shade);
+}
+
+/* Its picture. The frame is as tall with and without one, so nothing jumps. */
+.picture {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0.4rem;
+  background: var(--color-night);
+  color: var(--color-snow);
+}
+
+.picture-frame {
+  display: grid;
+  place-items: center;
+  height: 13rem;
+  padding-inline: 1rem;
+  text-align: center;
+}
+
+.picture-frame img {
+  width: 12rem;
+  height: 12rem;
+  object-fit: contain;
+}
+
+.hidden-mark {
+  color: var(--color-mountain-near);
+  font: 400 5rem/1 var(--font-serif);
+}
+
+.picture button {
+  min-height: 3rem;
+  background: var(--color-mountain-far);
+}
+
+.app .picture button:focus-visible {
+  outline-color: var(--color-gold);
+  outline-offset: -4px;
+}
+
+@media (min-width: 40rem) {
+  .result {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+
+  .stats {
+    grid-column: 1 / -1;
+  }
+
+  .picture {
+    align-self: start;
+  }
+
+  .picture-frame {
+    height: 15rem;
+  }
+
+  .picture-frame img {
+    width: 14rem;
+    height: 14rem;
+  }
+}
+
+/* When PokeAPI is down */
+.unavailable {
+  margin-block: 1.6rem;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 5px solid #d08770;
+}
+
+.unavailable h2 {
+  margin-bottom: 0.4rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.generate {
+  width: 100%;
+  min-height: 3.2rem;
+  border-radius: 0.4rem;
+  background: var(--color-ice);
+  color: var(--color-night);
+}
+
+.generate[aria-disabled="true"] {
+  opacity: 0.7;
+}
+
+.all-apps {
+  padding-block: 0.5rem 2rem;
+}

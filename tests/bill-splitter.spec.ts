@@ -1,6 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { addItem, enterDinner, openBillSplitter, openItem, waitOutOpeningPause } from './support/bill-page.ts';
-import { doubleTextSize, expectNoSidewaysScroll } from './support/page-checks.ts';
+import { doubleTextSize, expectNoSidewaysScroll, tabTo } from './support/page-checks.ts';
 
 const longNames = [
   'Alexandria Montgomery-Fitzgerald', 'Christopher Vandenberg', 'Wolfeschlegelsteinhausen', 'Bartholomew Featherstonehaugh',
@@ -37,12 +37,6 @@ async function addNames(page: Page, names: string) {
 async function typeCount(page: Page, count: string) {
   await countBox(page).selectText();
   await countBox(page).pressSequentially(count);
-}
-
-async function tabTo(page: Page, control: Locator) {
-  const isFocused = () => control.evaluateAll((matches) => matches.includes(document.activeElement as HTMLElement));
-  for (let presses = 0; presses < 30 && !(await isFocused()); presses++) await page.keyboard.press('Tab');
-  await expect(control).toBeFocused();
 }
 
 async function expectStartingState(page: Page) {
