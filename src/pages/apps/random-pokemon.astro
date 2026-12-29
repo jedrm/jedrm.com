@@ -3,9 +3,14 @@ import '../../styles/app.css';
 import '../../styles/random-pokemon.css';
 import NightSky from '../../components/NightSky.astro';
 import Layout from '../../layouts/Layout.astro';
+
+const preview = {
+  picture: '/previews/random-pokemon.png',
+  pictureDescription: 'A Poké Ball in a forest under an aurora',
+};
 ---
 
-<Layout title="Random Pokémon | Jed Rendo Magracia" description="Get a random Pokémon from the generations you choose.">
+<Layout title="Random Pokémon | Jed Rendo Magracia" description="Get a random Pokémon from the generations you choose." preview={preview}>
   <div class="app random-pokemon">
     <NightSky heading="Random Pokémon" size="short" />
     <main class="page-column">

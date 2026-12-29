@@ -1,0 +1,22 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  picture: string;
+  pictureDescription: string;
+}
+
+const { title, description, picture, pictureDescription } = Astro.props;
+const fullAddress = (path: string) => new URL(path, Astro.site).href;
+---
+
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content="website" />
+<meta property="og:url" content={fullAddress(Astro.url.pathname)} />
+<meta property="og:site_name" content="jedrm.com" />
+<meta property="og:image" content={fullAddress(picture)} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={pictureDescription} />
+<meta name="twitter:card" content="summary_large_image" />

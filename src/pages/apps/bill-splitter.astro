@@ -3,9 +3,14 @@ import '../../styles/app.css';
 import '../../styles/bill-splitter.css';
 import NightSky from '../../components/NightSky.astro';
 import Layout from '../../layouts/Layout.astro';
+
+const preview = {
+  picture: '/previews/bill-splitter.png',
+  pictureDescription: 'A receipt under an aurora over snowy mountains',
+};
 ---
 
-<Layout title="Bill splitter | Jed Rendo Magracia" description="Split a bill by what each person had.">
+<Layout title="Bill splitter | Jed Rendo Magracia" description="Split a bill by what each person had." preview={preview}>
   <div class="app bill-splitter">
     <NightSky heading="Bill splitter" size="short" />
     <main class="page-column">
