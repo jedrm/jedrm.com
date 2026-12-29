@@ -119,7 +119,7 @@ function idFrom(url: string): number {
   return Number(url.match(/(\d+)\/?$/)![1]);
 }
 
-function tidyName(name: string): string {
+export function tidyName(name: string): string {
   return name
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
