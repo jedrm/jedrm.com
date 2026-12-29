@@ -17,6 +17,14 @@ const choice = (page: Page, name: string) =>
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const bar = (page: Page) => page.getByRole('region', { name: 'What each person owes' });
 const amounts = (page: Page) => bar(page).getByRole('listitem');
+const formCopyButton = (page: Page) => page.getByRole('main').getByRole('button', { name: /^(Copy who|Copied|Couldn’t)/ });
+const barCopyButton = (page: Page) => bar(page).getByRole('button', { name: /^(Copy who|Copied|Couldn’t)/ });
+const blockedMessage = (page: Page) => page.getByText('Your browser blocked it. Select this text and copy it instead.');
+const blockedText = (page: Page) => page.getByRole('textbox', { name: 'Who owes what' });
+const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
+
+const dinnerSummary = 'Total: $90.21\nJed: $26.64\nAna: $28.57\nSam: $35.00';
+const twelveNames = longNames.join(', ');
 
 async function addNames(page: Page, names: string) {
   await namesBox(page).fill(names);
@@ -351,6 +359,148 @@ for (const width of [320, 375]) {
     await expectNoSidewaysScroll(page);
   });
 }
+
+test.describe('copying who owes what', () => {
+  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+  const blockedClipboards = [
+    {
+      browser: 'refuses to write',
+      block: () => {
+        navigator.clipboard.writeText = () => Promise.reject(new Error('blocked'));
+      },
+    },
+    { browser: 'has no clipboard', block: () => Object.defineProperty(navigator, 'clipboard', { value: undefined }) },
+  ];
+
+  test('copies who owes what', async ({ page }) => {
+    await openBillSplitter(page);
+    await enterDinner(page);
+    await formCopyButton(page).click();
+    await expect(formCopyButton(page)).toHaveText('Copied');
+    await expect(page.getByRole('status')).toHaveText('Copied');
+    await expect(formCopyButton(page)).toBeFocused();
+    expect(await clipboard(page)).toBe(dinnerSummary);
+    await expect(formCopyButton(page)).toHaveText('Copy who owes what', { timeout: 4000 });
+    await expect(page.getByRole('status')).toHaveText('');
+  });
+
+  test('a second copy restarts the time', async ({ page }) => {
+    await page.clock.install();
+    await openBillSplitter(page);
+    await totalBox(page).fill('10');
+    await formCopyButton(page).click();
+    await expect(formCopyButton(page)).toHaveText('Copied');
+    await page.clock.runFor(2000);
+    await formCopyButton(page).click();
+    await page.clock.runFor(2000);
+    await expect(formCopyButton(page)).toHaveText('Copied');
+    await page.clock.runFor(600);
+    await expect(formCopyButton(page)).toHaveText('Copy who owes what');
+  });
+
+  test('copies from the open list too', async ({ page }) => {
+    await openBillSplitter(page);
+    await totalBox(page).fill('406.60');
+    await addNames(page, twelveNames);
+    await expect(barCopyButton(page)).toBeHidden();
+    await button(page, 'See what all 12 people owe').click();
+    await barCopyButton(page).click();
+    await expect(barCopyButton(page)).toHaveText('Copied');
+    await expect(formCopyButton(page)).toHaveText('Copied');
+    await expect(barCopyButton(page)).toBeFocused();
+    expect((await clipboard(page)).split('\n')).toHaveLength(13);
+    await button(page, 'Hide').click();
+    await expect(barCopyButton(page)).toBeHidden();
+  });
+
+  test('a change resets the button', async ({ page }) => {
+    await openBillSplitter(page);
+    await enterDinner(page);
+    await formCopyButton(page).click();
+    await expect(formCopyButton(page)).toHaveText('Copied');
+    await totalBox(page).fill('100');
+    await expect(formCopyButton(page)).toHaveText('Copy who owes what', { timeout: 500 });
+    await formCopyButton(page).click();
+    await expect(formCopyButton(page)).toHaveText('Copied');
+    expect(await clipboard(page)).toMatch(/^Total: \$100\.00\nJed: /);
+  });
+
+  test('a result that arrives after a change is ignored', async ({ page }) => {
+    await openBillSplitter(page);
+    await totalBox(page).fill('10');
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () =>
+        new Promise((resolve) => Object.assign(window, { finishCopying: resolve }));
+    });
+    await formCopyButton(page).click();
+    await totalBox(page).fill('20');
+    await page.evaluate(() => (window as unknown as { finishCopying: () => void }).finishCopying());
+    await expect(formCopyButton(page)).toHaveText('Copy who owes what');
+    await expect(page.getByRole('status')).toHaveText('');
+  });
+
+  test('the press that ends typing the count still says it copied', async ({ page }) => {
+    await openBillSplitter(page);
+    await totalBox(page).fill('90');
+    await typeCount(page, '3');
+    await formCopyButton(page).click({ delay: 100 });
+    await expect(people(page)).toHaveCount(3);
+    await expect(formCopyButton(page)).toHaveText('Copied');
+    expect(await clipboard(page)).toBe('Total: $90.00\nPerson 1: $30.00\nPerson 2: $30.00\nPerson 3: $30.00');
+  });
+
+  test('nothing to copy yet', async ({ page }) => {
+    await openBillSplitter(page);
+    await expect(formCopyButton(page)).toBeHidden();
+    await addNames(page, twelveNames);
+    await button(page, 'See what all 12 people owe').click();
+    await expect(barCopyButton(page)).toBeHidden();
+  });
+
+  for (const { browser, block } of blockedClipboards) {
+    test(`shows the text when the browser ${browser}`, async ({ page }) => {
+      await openBillSplitter(page);
+      await enterDinner(page);
+      await page.evaluate(block);
+      await formCopyButton(page).click();
+      await expect(formCopyButton(page)).toHaveText('Couldn’t copy');
+      await expect(page.getByRole('status')).toHaveText('Couldn’t copy');
+      await expect(formCopyButton(page)).toBeFocused();
+      await expect(blockedMessage(page)).toBeVisible();
+      await expect(blockedText(page)).toHaveValue(dinnerSummary);
+      await expect(blockedText(page)).not.toBeEditable();
+      await totalBox(page).fill('100');
+      await expect(blockedText(page)).toBeHidden();
+      await expect(blockedMessage(page)).toBeHidden();
+      await expect(formCopyButton(page)).toHaveText('Copy who owes what');
+    });
+  }
+
+  test('a blocked copy from the open list closes it and moves to the text', async ({ page }) => {
+    await openBillSplitter(page);
+    await totalBox(page).fill('406.60');
+    await addNames(page, twelveNames);
+    await page.evaluate(blockedClipboards[0].block);
+    await button(page, 'See what all 12 people owe').click();
+    await barCopyButton(page).click();
+    await expect(blockedText(page)).toBeFocused();
+    await expect(blockedText(page)).toBeInViewport();
+    await expect(button(page, 'See what all 12 people owe')).toBeVisible();
+    await expect(barCopyButton(page)).toBeHidden();
+  });
+
+  test('copying sends nothing', async ({ page }) => {
+    await openBillSplitter(page);
+    await page.waitForLoadState('networkidle');
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await enterDinner(page);
+    await formCopyButton(page).click();
+    await expect(formCopyButton(page)).toHaveText('Copied');
+    expect(requests).toEqual([]);
+  });
+});
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });

@@ -47,6 +47,12 @@ import Layout from '../../layouts/Layout.astro';
           <div id="items"></div>
           <button id="add-item" class="plain" type="button">Add an item</button>
           <p id="note" class="note"></p>
+          <button id="copy" class="copy" type="button" hidden></button>
+          <div id="blocked-copy" class="blocked-copy" hidden>
+            <p class="note">Your browser blocked it. Select this text and copy it instead.</p>
+            <textarea id="blocked-text" aria-label="Who owes what" autocomplete="off" readonly></textarea>
+          </div>
+          <span id="copy-status" class="sr-only" role="status"></span>
         </section>
         <div class="ends page-ends">
           <a href="/apps/">All apps</a>
@@ -58,6 +64,7 @@ import Layout from '../../layouts/Layout.astro';
       <div class="page-column">
         <div id="owed-row"></div>
         <div id="owed-list" class="owed-list-frame" role="group" aria-label="Amounts" tabindex="0"></div>
+        <button id="copy-from-list" class="copy" type="button" hidden></button>
         <button id="toggle-list" class="toggle" type="button" aria-controls="owed-list"></button>
       </div>
     </section>

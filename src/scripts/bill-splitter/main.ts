@@ -1,7 +1,9 @@
-import { addPeople, createBill, explain, removePerson, setPeopleCount, settle, type Item } from './bill.ts';
+import { addPeople, createBill, explain, removePerson, setPeopleCount, settle, summarize, type Item } from './bill.ts';
 import { itemsHtml, owedListHtml, owedRowHtml, peopleHtml } from './view.ts';
 
 const MOST_PEOPLE_IN_ROW = 4;
+const COPIED_MILLISECONDS = 2500;
+const COPY_LABELS = { ready: 'Copy who owes what', copied: 'Copied', failed: 'Couldn’t copy' };
 
 const totalBox = byId<HTMLInputElement>('total');
 const countBox = byId<HTMLInputElement>('count');
@@ -15,10 +17,19 @@ const bar = byId('bar');
 const owedRow = byId('owed-row');
 const owedList = byId('owed-list');
 const listToggle = byId('toggle-list');
+const copyButton = byId('copy');
+const listCopyButton = byId('copy-from-list');
+const blockedCopy = byId('blocked-copy');
+const blockedText = byId<HTMLTextAreaElement>('blocked-text');
+const copyStatus = byId('copy-status');
 
 let bill = createBill();
 let openItem: Item | undefined;
 let isListOpen = false;
+let countRedraw = Promise.resolve();
+// A copy that finishes after this has moved on is out of date.
+let latestCopy = 0;
+let copiedTimer: number | undefined;
 
 const itemActions: Record<string, (item: Item, button: HTMLButtonElement) => void> = {
   open: startEditing,
@@ -55,6 +66,7 @@ items.addEventListener('click', ({ target }) => {
 addItemButton.addEventListener('click', addItem);
 byId('clear').addEventListener('click', startOver);
 listToggle.addEventListener('click', toggleList);
+for (const button of [copyButton, listCopyButton]) button.addEventListener('click', () => copyWhoOwesWhat(button));
 window.addEventListener('resize', fitBar);
 // Fallback letters have other widths.
 document.fonts.addEventListener('loadingdone', fitBar);
@@ -66,15 +78,21 @@ drawBill();
 function applyTypedCount() {
   const typedCount = Number.parseInt(countBox.value, 10);
   if (typedCount >= 1) setPeopleCount(bill, typedCount);
-  afterPress(drawBill);
+  countRedraw = afterPress(drawBill);
 }
 
 // A press elsewhere is what usually ends the typing. Drawing before it is over would move or replace what was
 // pressed, and the browser would drop the click.
-function afterPress(draw: () => void) {
-  const isPressing = document.querySelector(':active') !== null;
-  if (isPressing) window.addEventListener('mouseup', () => setTimeout(draw), { once: true });
-  else setTimeout(draw);
+function afterPress(draw: () => void): Promise<void> {
+  return new Promise((resolve) => {
+    const drawAndResolve = () => {
+      draw();
+      resolve();
+    };
+    const isPressing = document.querySelector(':active') !== null;
+    if (isPressing) window.addEventListener('mouseup', () => setTimeout(drawAndResolve), { once: true });
+    else setTimeout(drawAndResolve);
+  });
 }
 
 function changeCount(count: number) {
@@ -141,6 +159,60 @@ function toggleList() {
   fitBar();
 }
 
+async function copyWhoOwesWhat(pressedButton: HTMLElement) {
+  const text = summarize(bill, settle(bill));
+  const writing = writeToClipboard(text);
+  // The press that copies can also end typing the count, and that redraw would put the button back.
+  await countRedraw;
+  const thisCopy = ++latestCopy;
+  const isWritten = await writing;
+  if (thisCopy !== latestCopy) return;
+  if (isWritten) showCopied();
+  else showBlockedCopy(text, pressedButton);
+}
+
+// Never rejects, so nothing goes unhandled while the redraw is awaited.
+async function writeToClipboard(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function showCopied() {
+  showCopyState('copied');
+  copiedTimer = window.setTimeout(() => showCopyState('ready'), COPIED_MILLISECONDS);
+}
+
+function showBlockedCopy(text: string, pressedButton: HTMLElement) {
+  blockedText.value = text;
+  blockedText.rows = bill.people.length + 1;
+  showCopyState('failed');
+  if (pressedButton === listCopyButton) showBlockedText();
+}
+
+// The open list would hide it.
+function showBlockedText() {
+  isListOpen = false;
+  fitBar();
+  moveFocus(blockedText);
+}
+
+function showCopyState(state: keyof typeof COPY_LABELS) {
+  clearTimeout(copiedTimer);
+  copyButton.textContent = listCopyButton.textContent = COPY_LABELS[state];
+  copyStatus.textContent = state === 'ready' ? '' : COPY_LABELS[state];
+  blockedCopy.hidden = state !== 'failed';
+  publishBarHeight();
+}
+
+function forgetCopy() {
+  latestCopy++;
+  showCopyState('ready');
+}
+
 function startOver() {
   bill = createBill();
   openItem = undefined;
@@ -167,12 +239,15 @@ function drawAmounts() {
   note.classList.toggle('warning', settlement.ordered > settlement.total);
   owedRow.innerHTML = owedRowHtml(bill, settlement);
   owedList.innerHTML = owedListHtml(bill, settlement);
+  copyButton.hidden = settlement.total === 0;
+  forgetCopy();
   fitBar();
 }
 
 function fitBar() {
   labelListToggle();
   chooseRowOrList();
+  listCopyButton.hidden = owedList.hidden || copyButton.hidden;
   publishBarHeight();
 }
 

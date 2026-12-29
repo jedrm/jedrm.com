@@ -19,7 +19,7 @@
   cursor: pointer;
 }
 
-.bill-splitter :where(button, .stepper input, [tabindex]):focus-visible,
+.bill-splitter :where(button, .stepper input, textarea, [tabindex]):focus-visible,
 .bill-splitter .box:focus-within {
   outline: 3px solid var(--color-fjord);
   outline-offset: 2px;
@@ -109,6 +109,26 @@ label .box {
 .note.warning {
   padding-left: 0.8rem;
   border-left: 5px solid #d08770;
+}
+
+/* Copying */
+.copy {
+  width: 100%;
+  min-height: 3.2rem;
+  margin-top: 1.4rem;
+  border-radius: 0.4rem;
+  background: var(--color-night);
+  color: var(--color-snow);
+}
+
+.blocked-copy textarea {
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.7rem;
+  border: 2px solid var(--color-mountain-near);
+  border-radius: 0.4rem;
+  background: #fff;
+  font-size: 1rem;
 }
 
 /* People */
@@ -359,6 +379,14 @@ label .box {
 
 .owed-list span:last-child {
   flex: none;
+}
+
+.bar .copy {
+  display: block;
+  max-width: 34rem;
+  margin: 0.7rem auto 0;
+  background: var(--color-ice);
+  color: var(--color-night);
 }
 
 .toggle {
