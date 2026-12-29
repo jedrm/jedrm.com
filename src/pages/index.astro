@@ -9,9 +9,13 @@ import Layout from '../layouts/Layout.astro';
 const name = 'Jed Rendo Magracia';
 const intro =
   'I’m a software engineer in New York. At Bloomberg I build the tools, mostly in Go, that help other teams release software safely.';
+const preview = {
+  picture: '/previews/home.png',
+  pictureDescription: `${name}, under an aurora over snowy mountains`,
+};
 ---
 
-<Layout title={name} description={intro}>
+<Layout title={name} description={intro} preview={preview}>
   <NightSky heading={name}>
     <p>{intro}</p>
     <ContactLinks />

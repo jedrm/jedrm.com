@@ -8,9 +8,14 @@ const apps = [
   { name: 'Bill splitter', address: '/apps/bill-splitter/', Scene: ReceiptScene },
   { name: 'Random Pokémon', address: '/apps/random-pokemon/', Scene: PokeBallScene },
 ];
+
+const preview = {
+  picture: '/previews/apps.png',
+  pictureDescription: 'Apps, under an aurora over snowy mountains',
+};
 ---
 
-<Layout title="Apps | Jed Rendo Magracia" description="Small apps that run in your browser.">
+<Layout title="Apps | Jed Rendo Magracia" description="Small apps that run in your browser." preview={preview}>
   <NightSky heading="Apps" size="short">
     <p>Nothing you type is sent or saved.</p>
   </NightSky>
