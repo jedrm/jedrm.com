@@ -30,13 +30,14 @@ export function createBill(): Bill {
 
 export function parseCents(text: string): number {
   if (text.includes('-')) return 0;
-  const cents = Math.round(Number(withDecimalPoint(text.trim()).replace(/[^\d.]/g, '')) * 100);
+  const cents = Math.round(Number(withDecimalPoint(text).replace(/[^\d.]/g, '')) * 100);
   return Number.isSafeInteger(cents) ? cents : 0;
 }
 
 function withDecimalPoint(text: string): string {
-  const endsInDecimalComma = /,\d{1,2}$/.test(text);
-  return endsInDecimalComma ? text.replaceAll('.', '').replace(/,(?=\d{1,2}$)/, '.') : text;
+  const upToLastDigit = text.replace(/\D+$/, '');
+  const endsInDecimalComma = /,\d{1,2}$/.test(upToLastDigit);
+  return endsInDecimalComma ? upToLastDigit.replaceAll('.', '').replace(/,(?=\d{1,2}$)/, '.') : upToLastDigit;
 }
 
 export function formatMoney(cents: number): string {

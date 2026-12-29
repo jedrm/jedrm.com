@@ -120,8 +120,26 @@ test('typing a new number of people keeps every name', async ({ page }) => {
   await expect(people(page)).toContainText(['Jed', 'Ana', 'Sam', 'Person 4']);
 });
 
+test('a negative number of people changes nothing', async ({ page }) => {
+  await openBillSplitter(page);
+  await addNames(page, 'Jed, Ana, Sam');
+  await typeCount(page, '-3');
+  await countBox(page).press('Enter');
+  await expect(countBox(page)).toHaveValue('3');
+  await expect(people(page)).toContainText(['Jed', 'Ana', 'Sam']);
+  await expect(people(page)).toHaveCount(3);
+});
+
 test.describe('on a small phone', () => {
   test.use({ viewport: { width: 320, height: 640 } });
+
+  test('one person with a long name is not called people', async ({ page }) => {
+    await openBillSplitter(page);
+    await button(page, 'One fewer').click();
+    await addNames(page, 'Alexandria Montgomery-Fitzgerald of Featherstonehaugh');
+    await button(page, 'See what 1 person owes').click();
+    await expect(amounts(page)).toHaveCount(1);
+  });
 
   test('whole amounts for four people on a small phone', async ({ page }) => {
     await openBillSplitter(page);
@@ -233,6 +251,22 @@ test('works with only the keyboard', async ({ page }) => {
   await tabTo(page, choice(page, 'Ben'));
   await page.keyboard.press('Space');
   await expect(amounts(page)).toHaveText(['Ana$0.00', 'Ben$30.00']);
+});
+
+test('focus outlines stand out in the form and in the bar', async ({ page }) => {
+  const [blue, gold] = ['rgb(94, 129, 172)', 'rgb(235, 203, 139)'];
+  await openBillSplitter(page);
+  await typeCount(page, '5');
+  await tabTo(page, button(page, 'One more'));
+  await expect(button(page, 'One more')).toHaveCSS('outline-color', blue);
+  const listButton = button(page, 'See what all 5 people owe');
+  await tabTo(page, listButton);
+  await expect(listButton).toHaveCSS('outline-color', gold);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Shift+Tab');
+  const list = page.getByRole('group', { name: 'Amounts' });
+  await expect(list).toBeFocused();
+  await expect(list).toHaveCSS('outline-color', gold);
 });
 
 test('keeps focus after a change', async ({ page }) => {

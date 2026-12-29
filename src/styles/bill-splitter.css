@@ -19,7 +19,7 @@
   cursor: pointer;
 }
 
-.bill-splitter :is(button, .stepper input, [tabindex]):focus-visible,
+.bill-splitter :where(button, .stepper input, [tabindex]):focus-visible,
 .bill-splitter .box:focus-within {
   outline: 3px solid var(--color-fjord);
   outline-offset: 2px;

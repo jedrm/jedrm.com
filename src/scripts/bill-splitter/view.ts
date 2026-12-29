@@ -1,6 +1,6 @@
 import { displayName, formatMoney, parseCents, type Bill, type Item, type Settlement } from './bill.ts';
 
-const PERSON_COLORS = ['#a3be8c', '#88c0d0', '#ebcb8b', '#b48ead', '#d08770', '#8fbcbb', '#81a1c1', '#d8dee9'];
+const PERSON_COLORS = ['#a3be8c', '#88c0d0', '#ebcb8b', '#b48ead', '#d08770', '#8fbcbb', '#81a1c1', '#a9b4c6'];
 const LONGEST_NAME_IN_TWO_COLUMNS = 11;
 
 export function peopleHtml(bill: Bill): string {

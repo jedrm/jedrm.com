@@ -35,8 +35,10 @@ test('splits the known dinner', () => {
 for (const [typed, cents] of [
   ['90.21', 9021], ['$1,234.50', 123450], ['1,234', 123400], ['12,50', 1250], ['1.234,50', 123450],
   ['.5', 50], [' 7 ', 700], ['19.99', 1999], ['', 0], ['abc', 0], ['-5', 0],
+  ['12,50 €', 1250], ['12,50.', 1250], ['1,234 ', 123400], ['9'.repeat(400), 0],
 ] as const) {
-  test(`reads "${typed}" as ${cents} cents`, () => expect(parseCents(typed)).toBe(cents));
+  const shownText = typed.length > 20 ? `${typed.length} digits` : `"${typed}"`;
+  test(`reads ${shownText} as ${cents} cents`, () => expect(parseCents(typed)).toBe(cents));
 }
 
 test('writes money with commas and two decimals', () => {

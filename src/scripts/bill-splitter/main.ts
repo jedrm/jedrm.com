@@ -64,7 +64,8 @@ bar.hidden = false;
 drawBill();
 
 function applyTypedCount() {
-  setPeopleCount(bill, Number.parseInt(countBox.value, 10) || bill.people.length);
+  const typedCount = Number.parseInt(countBox.value, 10);
+  if (typedCount >= 1) setPeopleCount(bill, typedCount);
   afterPress(drawBill);
 }
 
@@ -170,18 +171,36 @@ function drawAmounts() {
 }
 
 function fitBar() {
+  labelListToggle();
+  chooseRowOrList();
+  publishBarHeight();
+}
+
+function labelListToggle() {
+  listToggle.textContent = isListOpen ? 'Hide' : openListLabel(bill.people.length);
+  listToggle.setAttribute('aria-expanded', String(isListOpen));
+}
+
+function openListLabel(peopleCount: number): string {
+  return peopleCount === 1 ? 'See what 1 person owes' : `See what all ${peopleCount} people owe`;
+}
+
+function chooseRowOrList() {
+  // Only a visible row can be measured.
   owedRow.hidden = false;
   const showsRow = bill.people.length <= MOST_PEOPLE_IN_ROW && !isAnyCellCut();
   owedRow.hidden = !showsRow;
   owedList.hidden = showsRow || !isListOpen;
   listToggle.hidden = showsRow;
-  listToggle.textContent = isListOpen ? 'Hide' : `See what all ${bill.people.length} people owe`;
-  listToggle.setAttribute('aria-expanded', String(isListOpen));
-  document.documentElement.style.setProperty('--bar-height', `${bar.offsetHeight}px`);
 }
 
 function isAnyCellCut(): boolean {
   return [...owedRow.querySelectorAll('li')].some((cell) => cell.scrollWidth > cell.clientWidth);
+}
+
+// The stylesheet uses it to keep focus above the bar.
+function publishBarHeight() {
+  document.documentElement.style.setProperty('--bar-height', `${bar.offsetHeight}px`);
 }
 
 function redraw(container: HTMLElement, html: string) {
