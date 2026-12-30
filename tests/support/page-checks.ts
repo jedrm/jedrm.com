@@ -1,5 +1,9 @@
 import { expect, type Locator, type Page, type Response } from '@playwright/test';
 
+export const ANALYTICS_SCRIPT = 'https://cloud.umami.is/script.js';
+
+export const ownScripts = (page: Page) => page.locator(`script:not([src="${ANALYTICS_SCRIPT}"])`);
+
 export async function expectNoSidewaysScroll(page: Page): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -19,7 +23,7 @@ export async function expectLightAndSelfContained(page: Page, address: string, b
   expect(await expectLight(page, address, baseURL)).toEqual([]);
 }
 
-// Returns the addresses outside the site that the page contacted. What they send doesn't count towards the size.
+// Returns the addresses outside the site that the page contacted, except the analytics script. What they send doesn't count towards the size.
 export async function expectLight(page: Page, address: string, baseURL: string): Promise<string[]> {
   const isOwn = (url: string) => url.startsWith(baseURL);
   const requested: string[] = [];
@@ -32,5 +36,5 @@ export async function expectLight(page: Page, address: string, baseURL: string):
   expect(pageResponse!.status()).toBe(200);
   const sizes: number[] = await Promise.all(ownResponses.map(async (response) => (await response.body()).length));
   expect(sizes.reduce((total, size) => total + size, 0)).toBeLessThan(100_000);
-  return requested.filter((url) => !isOwn(url));
+  return requested.filter((url) => !isOwn(url) && url !== ANALYTICS_SCRIPT);
 }

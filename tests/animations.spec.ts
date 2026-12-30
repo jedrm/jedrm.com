@@ -144,7 +144,7 @@ test.describe('on a tall screen', () => {
 test('every row shows even when the script never runs', async ({ page }) => {
   await page.route('/', async (route) => {
     const response = await route.fetch();
-    const body = (await response.text()).replace(/<script[\s\S]*?<\/script>/, '');
+    const body = (await response.text()).replace(/<script[\s\S]*?<\/script>/g, '');
     await route.fulfill({ response, body });
   });
   await page.goto('/');
