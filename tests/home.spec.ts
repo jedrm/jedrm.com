@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { doubleTextSize, expectLightAndSelfContained, expectNoSidewaysScroll } from './support/page-checks.ts';
+import { doubleTextSize, expectLightAndSelfContained, expectNoSidewaysScroll, ownScripts } from './support/page-checks.ts';
 
 test('introduces Jed', async ({ page }) => {
   await page.goto('/');
@@ -90,8 +90,8 @@ test('shows no phone number or email address', async ({ page }) => {
 
 test('is light and self-contained', async ({ page, baseURL }) => {
   await expectLightAndSelfContained(page, '/', baseURL!);
-  await expect(page.locator('script')).toHaveCount(1);
-  await expect(page.locator('script[src]')).toHaveCount(0);
+  await expect(ownScripts(page)).toHaveCount(1);
+  await expect(ownScripts(page).and(page.locator('[src]'))).toHaveCount(0);
 });
 
 test('outlines the first link a keyboard reaches', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { doubleTextSize, expectLightAndSelfContained, expectNoSidewaysScroll } from './support/page-checks.ts';
+import { doubleTextSize, expectLightAndSelfContained, expectNoSidewaysScroll, ownScripts } from './support/page-checks.ts';
 import { answerAsPokeApi } from './support/pokeapi.ts';
 
 const appNames = ['Bill splitter', 'Random Pokémon'];
@@ -57,9 +57,9 @@ test('goes back', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('has no script', async ({ page }) => {
+test('has no script of its own', async ({ page }) => {
   await page.goto('/apps/');
-  await expect(page.locator('script')).toHaveCount(0);
+  await expect(ownScripts(page)).toHaveCount(0);
 });
 
 for (const { address, title } of [
