@@ -24,7 +24,7 @@ export async function expectLightAndSelfContained(page: Page, address: string, b
 }
 
 // Returns the addresses outside the site that the page contacted, except the analytics script. What they send doesn't count towards the size.
-export async function expectLight(page: Page, address: string, baseURL: string): Promise<string[]> {
+export async function expectLight(page: Page, address: string, baseURL: string, mostBytes = 100_000): Promise<string[]> {
   const isOwn = (url: string) => url.startsWith(baseURL);
   const requested: string[] = [];
   const ownResponses: Response[] = [];
@@ -35,6 +35,6 @@ export async function expectLight(page: Page, address: string, baseURL: string):
   const pageResponse = await page.goto(address, { waitUntil: 'networkidle' });
   expect(pageResponse!.status()).toBe(200);
   const sizes: number[] = await Promise.all(ownResponses.map(async (response) => (await response.body()).length));
-  expect(sizes.reduce((total, size) => total + size, 0)).toBeLessThan(100_000);
+  expect(sizes.reduce((total, size) => total + size, 0)).toBeLessThan(mostBytes);
   return requested.filter((url) => !isOwn(url) && url !== ANALYTICS_SCRIPT);
 }
