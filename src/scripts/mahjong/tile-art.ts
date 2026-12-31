@@ -58,6 +58,8 @@ const STICK_COLORS: Record<number, string> = {
   2: 'gg', 3: 'ggg', 4: 'gggg', 5: 'ggrgg', 6: 'gggggg', 7: 'rgggggg', 8: 'gggggggg', 9: 'grggrggrg',
 };
 
+export const BLANK_TILE =
+  '<rect width="30" height="40" rx="3.5" fill="#7fa68c"/><rect width="30" height="37" rx="3.5" fill="#d8dee9"/><rect x=".5" y=".5" width="29" height="35" rx="3" fill="#fffefa"/>';
 const ONE_DOT = `<circle cx="15" cy="18" r="10" fill="${GREEN}"/><circle cx="15" cy="18" r="7" fill="#fff"/><circle cx="15" cy="18" r="5" fill="${RED}"/>`;
 const BIRD = `<path d="M9 30c3-3 3-6 2-10-1-6 3-11 8-11 2 0 3 1 4 3l3 1-3 1c0 6-3 8-5 11-1 2-1 4 0 6" fill="${GREEN}"/><path d="M11 21c-4 0-6 3-6 8 3 0 6-2 7-5z" fill="${BLUE}"/><circle cx="20" cy="12" r="1.2" fill="#fff"/><path d="M14 30v4M17 30v4" stroke="${RED}" stroke-width="1.5"/>`;
 const WHITE_DRAGON = `<g fill="none" stroke="${BLUE}"><rect x="5.5" y="5.5" width="19" height="26" rx="1.5" stroke-width="2.4"/><rect x="9" y="9" width="12" height="19"/></g>`;
@@ -103,10 +105,10 @@ export function tileSvg(tile: TileId): string {
 }
 
 export function tileShapes(tile: TileId): string {
-  return `<rect width="30" height="40" rx="3.5" fill="#7fa68c"/><rect width="30" height="37" rx="3.5" fill="#d8dee9"/><rect x=".5" y=".5" width="29" height="35" rx="3" fill="#fffefa"/>${faceOf(tile)}`;
+  return BLANK_TILE + faceOf(tile);
 }
 
-function faceOf(tile: TileId): string {
+export function faceOf(tile: TileId): string {
   const number = numberOf(tile);
   if (isBonus(tile)) return bonusFace(tile);
   if (suitOf(tile) === 'd') return number === 1 ? ONE_DOT : dots(number);

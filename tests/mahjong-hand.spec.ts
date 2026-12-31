@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { canAdd, readHand, tilesNeeded, type Reading } from '../src/scripts/mahjong/hand.ts';
 import { sortTiles, tileName } from '../src/scripts/mahjong/tiles.ts';
-import { tiles } from './support/mahjong.ts';
+import { tiles } from '../src/scripts/mahjong/shorthand.ts';
 
 const kinds = ({ sets }: Reading) => sets.map(({ kind }) => kind).sort();
 const kongsIn = (hand: string) => readHand(tiles(hand))[0].sets.filter(({ kind }) => kind === 'kong').map((set) => set.tiles[0]);

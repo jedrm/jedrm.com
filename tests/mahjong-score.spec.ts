@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { possibleRareWins, scoreHand, type RareWin, type Win } from '../src/scripts/mahjong/score.ts';
 import { summarize } from '../src/scripts/mahjong/summary.ts';
-import { tiles } from './support/mahjong.ts';
+import { tiles } from '../src/scripts/mahjong/shorthand.ts';
 
 type Answers = Partial<Omit<Win, 'rareWins'>> & { rareWins?: RareWin[] };
 

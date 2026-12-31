@@ -6,6 +6,7 @@ const pages = [
   { address: '/apps/bill-splitter/', picture: 'bill-splitter.png', pictureDescription: 'A receipt under an aurora over snowy mountains' },
   { address: '/apps/random-pokemon/', picture: 'random-pokemon.png', pictureDescription: 'A Poké Ball in a forest under an aurora' },
   { address: '/apps/mahjong/', picture: 'mahjong.png', pictureDescription: 'Three dragon tiles from mahjong, in a forest under an aurora' },
+  { address: '/apps/mahjong/scoring/', picture: 'mahjong.png', pictureDescription: 'Three dragon tiles from mahjong, in a forest under an aurora' },
 ];
 
 const contentOf = (page: Page, tag: string) => page.locator(`meta[${tag}]`).getAttribute('content');
@@ -40,7 +41,9 @@ for (const { address, picture, pictureDescription } of pages) {
     expect(byteLength((await contentOf(page, 'property="og:title"'))!)).toBeLessThanOrEqual(70);
     expect(byteLength((await contentOf(page, 'property="og:description"'))!)).toBeLessThanOrEqual(350);
   });
+}
 
+for (const picture of new Set(pages.map((page) => page.picture))) {
   test(`${picture} is a large enough picture that is quick to load`, async ({ request }) => {
     const response = await request.get(`/previews/${picture}`);
     expect(response.status()).toBe(200);

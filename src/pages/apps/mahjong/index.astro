@@ -1,9 +1,9 @@
 ---
-import '../../styles/app.css';
-import '../../styles/mahjong.css';
-import NightSky from '../../components/NightSky.astro';
-import Layout from '../../layouts/Layout.astro';
-import { WINDS } from '../../scripts/mahjong/tiles.ts';
+import '../../../styles/app.css';
+import '../../../styles/mahjong.css';
+import NightSky from '../../../components/NightSky.astro';
+import Layout from '../../../layouts/Layout.astro';
+import { WINDS } from '../../../scripts/mahjong/tiles.ts';
 
 const preview = {
   picture: '/previews/mahjong.png',
@@ -68,7 +68,9 @@ const questions = [
           <button id="start-over" class="plain" type="button">Score another hand</button>
         </div>
       </section>
-      <p class="all-apps">
+      <p class="page-links">
+        {/* A new tab, because leaving this page clears the hand. */}
+        <a href="/apps/mahjong/scoring/" target="_blank">How scoring works (opens a new tab)</a>
         <a href="/apps/">All apps</a>
       </p>
     </main>
@@ -89,5 +91,5 @@ const questions = [
       </div>
     </div>
   </div>
-  <script src="../../scripts/mahjong/main.ts"></script>
+  <script src="../../../scripts/mahjong/main.ts"></script>
 </Layout>

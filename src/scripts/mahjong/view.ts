@@ -53,7 +53,7 @@ export function setsHtml(hand: TileId[]): string {
     .join('');
 }
 
-function spokenTiles(tiles: TileId[]): string {
+export function spokenTiles(tiles: TileId[]): string {
   return [...new Set(tiles)]
     .map((tile) => (countOf(tiles, tile) > 1 ? `${countOf(tiles, tile)} ${tileName(tile)}` : tileName(tile)))
     .join(', ');

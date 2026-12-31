@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { tileName } from '../src/scripts/mahjong/tiles.ts';
 import { doubleTextSize, expectLight, expectNoSidewaysScroll, tabTo } from './support/page-checks.ts';
-import { tiles } from './support/mahjong.ts';
+import { tiles } from '../src/scripts/mahjong/shorthand.ts';
 
 const ADDRESS = '/apps/mahjong/';
 // The tiles need more room than the site's usual 100 KB.
