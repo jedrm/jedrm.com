@@ -12,7 +12,7 @@ import { BLANK_TILE, faceOf } from '../../../scripts/mahjong/tile-art.ts';
 
 const preview = {
   picture: '/previews/mahjong.png',
-  pictureDescription: 'Three dragon tiles from mahjong, in a forest under an aurora',
+  pictureDescription: 'Three dragon tiles from mahjong, under an aurora',
 };
 const exampleHand = 'd123 d456 d8888 hEEE hRR f1';
 const shownExamples = [exampleHand, ...[...SET_KINDS, ...SCORING_SECTIONS.flatMap(({ rules }) => rules)].flatMap(({ example = [] }) => example)];

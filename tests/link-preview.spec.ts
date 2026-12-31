@@ -4,9 +4,9 @@ const pages = [
   { address: '/', picture: 'home.png', pictureDescription: 'Jed Rendo Magracia, under an aurora over snowy mountains' },
   { address: '/apps/', picture: 'apps.png', pictureDescription: 'Apps, under an aurora over snowy mountains' },
   { address: '/apps/bill-splitter/', picture: 'bill-splitter.png', pictureDescription: 'A receipt under an aurora over snowy mountains' },
-  { address: '/apps/random-pokemon/', picture: 'random-pokemon.png', pictureDescription: 'A Poké Ball in a forest under an aurora' },
-  { address: '/apps/mahjong/', picture: 'mahjong.png', pictureDescription: 'Three dragon tiles from mahjong, in a forest under an aurora' },
-  { address: '/apps/mahjong/scoring/', picture: 'mahjong.png', pictureDescription: 'Three dragon tiles from mahjong, in a forest under an aurora' },
+  { address: '/apps/random-pokemon/', picture: 'random-pokemon.png', pictureDescription: 'A Poké Ball under an aurora' },
+  { address: '/apps/mahjong/', picture: 'mahjong.png', pictureDescription: 'Three dragon tiles from mahjong, under an aurora' },
+  { address: '/apps/mahjong/scoring/', picture: 'mahjong.png', pictureDescription: 'Three dragon tiles from mahjong, under an aurora' },
 ];
 
 const contentOf = (page: Page, tag: string) => page.locator(`meta[${tag}]`).getAttribute('content');
