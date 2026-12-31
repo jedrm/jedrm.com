@@ -35,6 +35,9 @@ const questions = [
             questions.map(({ name, label, options }) => (
               <div id={`${name}-question`} role="group" aria-labelledby={`${name}-label`}>
                 <h3 id={`${name}-label`} class="label">{label}</h3>
+                {name === 'concealed' && (
+                  <p id="nine-gates" class="note">These tiles are nine gates, worth 10 faan, but only if your hand was concealed.</p>
+                )}
                 <div class="choices">
                   {options.map((option) => (
                     <button type="button" data-question={name} value={option}>{option}</button>

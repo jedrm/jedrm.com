@@ -48,6 +48,11 @@ for (const [name, hand, faan, answers] of [
   ['Only 1s and 9s', 'd111 d999 b111 b999 c11', 10, {}],
   ['Four concealed triplets', TRIPLETS, 10, { ...CONCEALED, rareWins: ['finishedPair'] }],
   ['Nine gates', 'd11123455678999', 10, CONCEALED],
+  ['Nine gates', 'c11123456788999', 10, CONCEALED],
+  ['Ruby dragon', 'c222 c333 c555 hRRR c88', 13, {}],
+  ['Ruby dragon', 'c111222333 hRRRR c88', 13, {}],
+  ['Pearl dragon', 'd2222 d333 d555 hBBB d88', 13, {}],
+  ['Jade dragon', 'b222 b333 b555 hGGG b88', 13, {}],
   ['Great winds', 'hEEE hSSS hWWW hNNN d22', 13, {}],
   ['Four kongs', 'd1111 b2222 c3333 hEEEE hRR', 13, {}],
   ['Thirteen orphans', 'd19 b19 c19 hESWNRGB hE', 13, {}],
@@ -76,6 +81,17 @@ test('nine gates must be concealed', () => {
   expect(partsOf('d11123455678999 f1')).toEqual(['All one suit 7']);
 });
 
+for (const [reason, hand, ...parts] of [
+  ['another dragon', 'c222 c333 c555 hGGG c88', 'All triplets 3', 'Mixed one suit 3', 'Green dragon 1'],
+  ['a chow', 'c222 c333 c567 hRRR c88', 'Mixed one suit 3', 'Red dragon 1'],
+  ['a pair of winds', 'c222 c333 c555 hRRR hNN', 'All triplets 3', 'Mixed one suit 3', 'Red dragon 1'],
+  ['a second suit', 'c222 c333 d555 hRRR c88', 'All triplets 3', 'Red dragon 1'],
+]) {
+  test(`a hand with ${reason} is not a ruby dragon`, () => {
+    expect(partsOf(`${hand} f1`)).toEqual(parts);
+  });
+}
+
 test('counts flowers and seasons', () => {
   const flowers = (bonus: string) => partsOf(`${CHOWS} ${bonus}`).slice(1);
   expect(partsOf(CHOWS).slice(1)).toEqual(['No flowers 1']);
@@ -100,6 +116,7 @@ test('gives a true reason for each part', () => {
     'You had no flower or season tiles',
     'You took no discards before winning',
   ]);
+  expect(reasons('c222 c333 c555 hRRR c88', {})).toEqual(['Triplets of characters and red dragons, and a pair of characters']);
 });
 
 test('scores a hand the way that pays most', () => {

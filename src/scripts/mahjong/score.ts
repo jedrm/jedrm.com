@@ -1,4 +1,5 @@
 // Hong Kong rules, as in https://en.wikipedia.org/wiki/Hong_Kong_mahjong_scoring_rules
+// The ruby, pearl and jade dragons aren't listed there. Tables that play them count them as limit hands.
 import { countOf, readHand, tilesInPlay, type Reading, type SetKind } from './hand.ts';
 import {
   DRAGON_TILES,
@@ -49,6 +50,11 @@ export const FAAN_TO_WIN = 3;
 export const MOST_FAAN = 13;
 
 const NINE_GATES = [1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9];
+const DRAGON_HANDS = [
+  { name: 'Ruby dragon', dragon: 'hR', suit: 'c' },
+  { name: 'Pearl dragon', dragon: 'hB', suit: 'd' },
+  { name: 'Jade dragon', dragon: 'hG', suit: 'b' },
+];
 const AMOUNTS: Record<number, string> = { 3: 'Three', 4: 'Four' };
 
 export function scoreHand(hand: TileId[], win: Win): Score {
@@ -75,6 +81,14 @@ export function possibleRareWins(hand: TileId[], win: Win): RareWin[] {
 // Seven pairs and thirteen orphans can't be made from tiles taken for sets.
 export function isAlwaysConcealed(hand: TileId[]): boolean {
   return readHand(hand).every(({ shape }) => shape !== 'sets');
+}
+
+export function isNineGates(hand: TileId[]): boolean {
+  const tiles = tilesInPlay(hand);
+  const isOneSuit = tiles.length === 14 && !isHonor(tiles[0]) && tiles.every((tile) => suitOf(tile) === suitOf(tiles[0]));
+  const numbers = tiles.map(numberOf);
+  const amount = (all: number[], number: number) => all.filter((each) => each === number).length;
+  return isOneSuit && NINE_GATES.every((number) => amount(numbers, number) >= amount(NINE_GATES, number));
 }
 
 function scorableReadings(hand: TileId[], win: Win): Reading[] {
@@ -114,6 +128,11 @@ function limitParts(reading: Reading, win: Win): LimitPart[] {
     [reading.shape === 'orphans', { name: 'Thirteen orphans', faan: 13, reason: 'One of every 1, 9, wind and dragon, and one more' }],
     [setsOf(reading, 'kong').length === 4, { name: 'Four kongs', faan: 13, reason: 'Every set is a kong' }],
     [WIND_TILES.every((wind) => hasTriplet(reading, wind)), { name: 'Great winds', faan: 13, reason: 'Three or more of all four winds' }],
+    ...DRAGON_HANDS.map(({ name, dragon, suit }): [boolean, LimitPart] => {
+      const suitName = SUIT_NAMES[suit].toLowerCase();
+      const reason = `Triplets of ${suitName} and ${tileName(dragon).toLowerCase()}s, and a pair of ${suitName}`;
+      return [isDragonHand(reading, dragon, suit), { name, faan: 13, reason }];
+    }),
     [tiles.every(isHonor), { name: 'All winds and dragons', faan: 10, reason: 'Every tile is a wind or dragon' }],
     [tiles.every(isOneOrNine), { name: 'Only 1s and 9s', faan: 10, reason: 'Every tile is a 1 or a 9' }],
     [
@@ -233,15 +252,13 @@ function isAllTriplets(reading: Reading): boolean {
   return tripletsIn(reading).length === 4;
 }
 
-function isSmallWinds(reading: Reading): boolean {
-  return WIND_TILES.filter((wind) => hasTriplet(reading, wind)).length === 3 && hasPairOf(reading, WIND_TILES);
+function isDragonHand(reading: Reading, dragon: TileId, suit: string): boolean {
+  const isOnlyDragonAndSuit = tilesIn(reading).every((tile) => tile === dragon || suitOf(tile) === suit);
+  return isOnlyDragonAndSuit && isAllTriplets(reading) && hasTriplet(reading, dragon);
 }
 
-function isNineGates(tiles: TileId[]): boolean {
-  const isOneSuit = tiles.length === 14 && !isHonor(tiles[0]) && tiles.every((tile) => suitOf(tile) === suitOf(tiles[0]));
-  const numbers = tiles.map(numberOf);
-  const amount = (all: number[], number: number) => all.filter((each) => each === number).length;
-  return isOneSuit && NINE_GATES.every((number) => amount(numbers, number) >= amount(NINE_GATES, number));
+function isSmallWinds(reading: Reading): boolean {
+  return WIND_TILES.filter((wind) => hasTriplet(reading, wind)).length === 3 && hasPairOf(reading, WIND_TILES);
 }
 
 function amountOf(reading: Reading, tile: TileId): string {

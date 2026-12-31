@@ -192,6 +192,10 @@ summary {
   outline-offset: 2px;
 }
 
+#nine-gates {
+  margin: 0 0 0.5rem;
+}
+
 .rare-wins label {
   display: flex;
   align-items: center;

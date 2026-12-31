@@ -1,5 +1,5 @@
 import { canAdd, countOf, readHand } from './hand.ts';
-import { FAAN_TO_WIN, isAlwaysConcealed, possibleRareWins, scoreHand, type RareWin, type Win } from './score.ts';
+import { FAAN_TO_WIN, isAlwaysConcealed, isNineGates, possibleRareWins, scoreHand, type RareWin, type Win } from './score.ts';
 import { CAP_EXPLANATION, summarize } from './summary.ts';
 import type { TileId, Wind } from './tiles.ts';
 import { handHtml, handStatus, partsHtml, rareWinsHtml, setsHtml, tileGroupsHtml, tileLabel } from './view.ts';
@@ -144,6 +144,7 @@ function drawQuestions() {
   win = { ...win, rareWins: new Set(possible.filter((rareWin) => win.rareWins.has(rareWin))) };
   byId('sets').innerHTML = setsHtml(hand);
   byId('concealed-question').hidden = isAlwaysConcealed(hand);
+  byId('nine-gates').hidden = !isNineGates(hand);
   drawAnswers();
   rareWins.innerHTML = rareWinsHtml(possible, win);
 }

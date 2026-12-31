@@ -171,6 +171,20 @@ test('does not ask whether seven pairs were concealed', async ({ page }) => {
   await expect(parts(page).first()).toContainText('Seven pairs');
 });
 
+test('says that nine gates has to be concealed', async ({ page }) => {
+  const note = page.getByText('These tiles are nine gates, worth 10 faan, but only if your hand was concealed.');
+  await openQuestions(page, 'c11123456788999');
+  await expect(note).toBeVisible();
+  await answer(page, /concealed/, 'Yes');
+  await button(page, 'See the result').click();
+  await expect(parts(page)).toHaveText([/^Nine gates.*10$/]);
+});
+
+test('does not mention nine gates for other hands', async ({ page }) => {
+  await openQuestions(page);
+  await expect(page.getByText(/nine gates/)).toBeHidden();
+});
+
 test('says when a hand scores too low to win', async ({ page }) => {
   await openResult(page, 'd123 b567 c234 b888 c99 f3');
   await expect(total(page)).toHaveText('0 faan');
