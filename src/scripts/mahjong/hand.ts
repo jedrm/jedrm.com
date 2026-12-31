@@ -52,7 +52,7 @@ function readSets(tiles: TileId[]): Reading[] {
     const rest = countTiles(tiles.filter((tile) => !kongs.includes(tile)));
     const kongSets = kongs.map((tile) => copies('kong', tile, 4));
     return pairsIn(rest).flatMap((pair) =>
-      splitIntoSets(without(rest, pair.tiles)).map((sets): Reading => ({ shape: 'sets', sets: [...sets, ...kongSets, pair] })),
+      splitIntoSets(without(rest, pair.tiles)).map((sets): Reading => ({ shape: 'sets', sets: [...sortSets([...sets, ...kongSets]), pair] })),
     );
   });
 }
