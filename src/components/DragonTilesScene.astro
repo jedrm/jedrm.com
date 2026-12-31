@@ -2,14 +2,12 @@
 import { tileShapes } from '../scripts/mahjong/tile-art.ts';
 
 const dragons = [
-  { tile: 'hR', place: 'translate(31 26) rotate(-7 17 22)' },
-  { tile: 'hG', place: 'translate(63 20)' },
-  { tile: 'hB', place: 'translate(95 26) rotate(7 17 22)' },
+  { tile: 'hR', place: 'translate(41.5 52.8) rotate(-8)' },
+  { tile: 'hB', place: 'translate(118.5 52.8) rotate(8)' },
+  { tile: 'hG', place: 'translate(80 47.2)' },
 ];
 ---
 
 <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <path fill="#434c5e" d="M0 100V70l6 -14l6 16l7 -22l7 20l6 -12l7 14l8 -24l7 22l7 -14l6 14l8 -26l7 24l7 -14l6 14l7 -22l8 22l6 -12l7 14l7 -24l7 22l6 -12l7 14L160 62V100z"/>
-  {dragons.map(({ tile, place }) => <g transform={`${place} scale(1.13)`} set:html={tileShapes(tile)} />)}
-  <path fill="#a3be8c" d="M0 100V92l5 -10l7 12l8 -18l8 18l8 -12l7 12l8 -14l8 14l8 -10l8 10l8 -12l8 12l8 -10l8 10l8 -16l8 16l7 -12l8 12l8 -18l8 18L160 86V100z"/>
+  {dragons.map(({ tile, place }) => <g transform={`${place} scale(1.4) translate(-15 -20)`} set:html={tileShapes(tile)} />)}
 </svg>
