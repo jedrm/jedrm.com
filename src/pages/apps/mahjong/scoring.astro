@@ -1,0 +1,104 @@
+---
+import '../../../styles/app.css';
+import '../../../styles/mahjong.css';
+import '../../../styles/mahjong-scoring.css';
+import ExampleTiles from '../../../components/ExampleTiles.astro';
+import NightSky from '../../../components/NightSky.astro';
+import Layout from '../../../layouts/Layout.astro';
+import { FAAN_TO_WIN, MOST_FAAN, scoreHand } from '../../../scripts/mahjong/score.ts';
+import { SCORING_SECTIONS, SET_KINDS, TABLE_DIFFERENCES } from '../../../scripts/mahjong/scoring-guide.ts';
+import { tiles } from '../../../scripts/mahjong/shorthand.ts';
+import { BLANK_TILE, faceOf } from '../../../scripts/mahjong/tile-art.ts';
+
+const preview = {
+  picture: '/previews/mahjong.png',
+  pictureDescription: 'Three dragon tiles from mahjong, in a forest under an aurora',
+};
+const exampleHand = 'd123 d456 d8888 hEEE hRR f1';
+const shownExamples = [exampleHand, ...[...SET_KINDS, ...SCORING_SECTIONS.flatMap(({ rules }) => rules)].flatMap(({ example = [] }) => example)];
+const shownTiles = [...new Set(shownExamples.flatMap(tiles))];
+const exampleScore = scoreHand(tiles(exampleHand), {
+  seat: 'East',
+  round: 'South',
+  isSelfDrawn: true,
+  isConcealed: false,
+  rareWins: new Set(),
+});
+---
+
+<Layout title="Mahjong scoring | Jed Rendo Magracia" description="What every mahjong hand is worth by Hong Kong rules, in plain words with example tiles." preview={preview}>
+  <svg class="drawings" aria-hidden="true">
+    <defs>
+      <g id="blank-tile" set:html={BLANK_TILE} />
+      {shownTiles.map((tile) => <g id={`tile-${tile}`} set:html={`<use href="#blank-tile"/>${faceOf(tile)}`} />)}
+    </defs>
+  </svg>
+  <div class="app mahjong">
+    <NightSky heading="Mahjong scoring" size="short" />
+    <main class="page-column guide">
+      <p>
+        Faan are the points a hand is worth. Add up everything yours earns. You need at least {FAAN_TO_WIN} to win, and {MOST_FAAN} is the most a hand can score. These are the Hong Kong rules the calculator uses.
+      </p>
+      <section aria-labelledby="winning-hand">
+        <h2 id="winning-hand">A winning hand</h2>
+        <p>You win with four sets and a pair, which is 14 tiles. A set is a chow, a triplet or a kong. Seven pairs and thirteen orphans win too, without any sets.</p>
+        <ul class="kinds">
+          {
+            SET_KINDS.map(({ name, explanation, example }) => (
+              <li>
+                <h3>{name}</h3>
+                <p>{explanation}</p>
+                <ExampleTiles example={example} />
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <section aria-labelledby="example">
+        <h2 id="example">An example</h2>
+        <p>You sit East in the South round, and you draw the winning tile yourself.</p>
+        <ExampleTiles example={exampleHand} />
+        <ul class="parts">
+          {
+            exampleScore.parts.map(({ name, faan, reason }) => (
+              <li>
+                <span>{name}<small>{reason}</small></span>
+                <strong>{faan}</strong>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="example-total">That makes {exampleScore.total} faan.</p>
+      </section>
+      {
+        SCORING_SECTIONS.map(({ heading, introduction, rules }) => (
+          <section>
+            <h2>{heading}</h2>
+            <p>{introduction}</p>
+            <ul class="rules">
+              {rules.map(({ name, faan, explanation, example }) => (
+                <li>
+                  <div class="rule-line">
+                    <h3>{name}</h3>
+                    <strong>{faan} faan</strong>
+                  </div>
+                  <p>{explanation}</p>
+                  {example && <ExampleTiles example={example} />}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+      <section aria-labelledby="differences">
+        <h2 id="differences">Rules that vary by table</h2>
+        <p>Check these with the people you play with.</p>
+        <ul class="differences">{TABLE_DIFFERENCES.map((difference) => <li>{difference}</li>)}</ul>
+      </section>
+      <p class="page-links">
+        <a href="/apps/mahjong/">Mahjong calculator</a>
+        <a href="/apps/">All apps</a>
+      </p>
+    </main>
+  </div>
+</Layout>

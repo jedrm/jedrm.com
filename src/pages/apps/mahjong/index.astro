@@ -1,0 +1,95 @@
+---
+import '../../../styles/app.css';
+import '../../../styles/mahjong.css';
+import NightSky from '../../../components/NightSky.astro';
+import Layout from '../../../layouts/Layout.astro';
+import { WINDS } from '../../../scripts/mahjong/tiles.ts';
+
+const preview = {
+  picture: '/previews/mahjong.png',
+  pictureDescription: 'Three dragon tiles from mahjong, in a forest under an aurora',
+};
+const questions = [
+  { name: 'seat', label: 'Your seat', options: WINDS },
+  { name: 'round', label: 'Round', options: WINDS },
+  { name: 'drawn', label: 'Did you draw the winning tile yourself?', options: ['Yes', 'No'] },
+  { name: 'concealed', label: 'Was your hand concealed? (no discards taken before the win)', options: ['Yes', 'No'] },
+];
+---
+
+<Layout title="Mahjong calculator | Jed Rendo Magracia" description="Tap in your mahjong tiles to see what the hand is worth, and why." preview={preview}>
+  <div class="app mahjong">
+    <NightSky heading="Mahjong calculator" size="short" />
+    <main class="page-column">
+      <noscript>
+        <p class="form-section">The mahjong calculator needs JavaScript, because it works everything out in your browser.</p>
+      </noscript>
+      <section id="tiles-screen" class="screen" aria-label="Your tiles" tabindex="-1" hidden>
+        <div id="tile-groups"></div>
+      </section>
+      <section id="questions-screen" class="screen" aria-labelledby="questions-heading" tabindex="-1" hidden>
+        <h2 id="questions-heading">How you won</h2>
+        <ul id="sets" class="sets" aria-label="Your hand"></ul>
+        <div id="questions">
+          {
+            questions.map(({ name, label, options }) => (
+              <div id={`${name}-question`} role="group" aria-labelledby={`${name}-label`}>
+                <h3 id={`${name}-label`} class="label">{label}</h3>
+                {name === 'concealed' && (
+                  <p id="nine-gates" class="note">These tiles are nine gates, worth 10 faan, but only if your hand was concealed.</p>
+                )}
+                <div class="choices">
+                  {options.map((option) => (
+                    <button type="button" data-question={name} value={option}>{option}</button>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+        <details>
+          <summary>Anything rare?</summary>
+          <div id="rare-wins" class="rare-wins"></div>
+        </details>
+      </section>
+      <section id="result-screen" class="screen" aria-labelledby="result-heading" tabindex="-1" hidden>
+        <h2 id="result-heading">Your result</h2>
+        <p class="total"><strong id="total"></strong> faan</p>
+        <p id="too-low" class="note warning">Too low to win. You need at least 3 faan.</p>
+        <ul id="parts" class="parts" aria-label="What earned faan"></ul>
+        <p id="cap" class="note"></p>
+        <button id="copy" class="copy" type="button"></button>
+        <span id="copy-status" class="sr-only" role="status"></span>
+        <p id="blocked-copy" class="note">Your browser blocked it. Select the text below and copy it instead.</p>
+        <h3 class="label">What gets copied</h3>
+        <p id="summary" class="summary"></p>
+        <div class="ends">
+          <button id="change-answers" class="plain" type="button">Change your answers</button>
+          <button id="start-over" class="plain" type="button">Score another hand</button>
+        </div>
+      </section>
+      <p class="page-links">
+        {/* A new tab, because leaving this page clears the hand. */}
+        <a href="/apps/mahjong/scoring/" target="_blank">How scoring works (opens a new tab)</a>
+        <a href="/apps/">All apps</a>
+      </p>
+    </main>
+    <section id="hand-bar" class="bar on-night" aria-label="Your hand" hidden>
+      <div class="page-column">
+        <p class="hand-line">
+          <span id="hand-status" role="status"></span>
+          <span id="remove-hint">Tap one to remove it</span>
+        </p>
+        <div id="hand" class="hand"></div>
+        <button id="next" class="go" type="button">Next: how you won</button>
+      </div>
+    </section>
+    <div id="questions-bar" class="bar on-night" hidden>
+      <div class="page-column">
+        <button id="change-tiles" class="plain" type="button">Change tiles</button>
+        <button id="see-result" class="go" type="button">See the result</button>
+      </div>
+    </div>
+  </div>
+  <script src="../../../scripts/mahjong/main.ts"></script>
+</Layout>

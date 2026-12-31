@@ -1,0 +1,23 @@
+---
+import { tiles } from '../scripts/mahjong/shorthand.ts';
+import type { TileId } from '../scripts/mahjong/tiles.ts';
+import { spokenTiles } from '../scripts/mahjong/view.ts';
+
+interface Props {
+  example: string;
+}
+
+const { example } = Astro.props;
+const TILE_WIDTH = 32;
+const sets = example.split(' ').map(tiles);
+const drawTile = (tile: TileId, position: number) => `<use href="#tile-${tile}" x="${position * TILE_WIDTH}"/>`;
+---
+
+{/* The page holds one drawing of each tile, because drawing every example in full would make it heavy. */}
+<div class="example" role="img" aria-label={spokenTiles(tiles(example))}>
+  {
+    sets.map((set) => (
+      <svg viewBox={`0 0 ${set.length * TILE_WIDTH - 2} 40`} aria-hidden="true" set:html={set.map(drawTile).join('')} />
+    ))
+  }
+</div>

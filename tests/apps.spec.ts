@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { doubleTextSize, expectLightAndSelfContained, expectNoSidewaysScroll, ownScripts } from './support/page-checks.ts';
 import { answerAsPokeApi } from './support/pokeapi.ts';
 
-const appNames = ['Bill splitter', 'Random Pokémon'];
+const appNames = ['Bill splitter', 'Random Pokémon', 'Mahjong calculator'];
 
 const boxes = (page: Page) => page.getByRole('main').getByRole('listitem').getByRole('link');
 const box = (page: Page, name: string) => page.getByRole('main').getByRole('link', { name, exact: true });
