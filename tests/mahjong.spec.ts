@@ -189,7 +189,7 @@ test('says when a hand scores too low to win', async ({ page }) => {
   await openResult(page, 'd123 b567 c234 b888 c99 f3');
   await expect(total(page)).toHaveText('0 faan');
   await expect(page.getByText('Too low to win. You need at least 3 faan.')).toBeVisible();
-  await expect(copiedText(page)).toContainText('My mahjong hand scored 0 faan (3 needed to win)');
+  await expect(copiedText(page)).toContainText('Total: 0 faan (3 needed to win)');
 });
 
 test('says when the parts add up to more than a hand can score', async ({ page }) => {
@@ -235,7 +235,7 @@ test.describe('copying the result', () => {
     await expect(button(page, 'Copied')).toBeVisible();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toBe(await copiedText(page).textContent());
-    expect(copied).toContain('I won a mahjong hand with 6 faan!\nHalf flush 3, Seat wind 1, Round wind 1, No flowers 1\n');
+    expect(copied).toContain('Total: 6 faan\nHalf flush: 3\nSeat wind: 1\nRound wind: 1\nNo flowers: 1\n');
     await expect(button(page, 'Copy result')).toBeVisible();
   });
 

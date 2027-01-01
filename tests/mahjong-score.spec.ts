@@ -161,19 +161,23 @@ test('leaves out rare wins that another answer rules out', () => {
 
 test('writes a win to share', () => {
   const win = { ...SELF_DRAWN, seat: 'East', round: 'South' } as const;
-  expect(summarize(score('d123 d456 d8888 hEEE hRR f16', win))).toBe(`I won a mahjong hand with 6 faan!
-Half flush 3, Seat wind 1, Seat flower 1, Self-draw 1
+  expect(summarize(score('d123 d456 d8888 hEEE hRR f16', win))).toBe(`Total: 6 faan
+Half flush: 3
+Seat wind: 1
+Seat flower: 1
+Self-draw: 1
+
 https://jedrm.com/apps/mahjong/`);
 });
 
 test('does not claim a win under 3 faan', () => {
-  expect(summarize(score(`${CHOWS} f1`)).split('\n')[0]).toBe('My mahjong hand scored 1 faan (3 needed to win)');
-  expect(summarize(score(`${TRIPLETS} f1`)).split('\n')[0]).toBe('I won a mahjong hand with 3 faan!');
+  expect(summarize(score(`${CHOWS} f1`)).split('\n')[0]).toBe('Total: 1 faan (3 needed to win)');
+  expect(summarize(score(`${TRIPLETS} f1`)).split('\n')[0]).toBe('Total: 3 faan');
 });
 
 test('explains a total that is less than its parts', () => {
-  const [announcement] = summarize(score('d123 d99 hRRR hGGG hBBB', { ...SELF_DRAWN, ...CONCEALED })).split('\n');
-  expect(announcement).toBe('I won a mahjong hand with 13 faan, the most possible!');
+  const [firstLine] = summarize(score('d123 d99 hRRR hGGG hBBB', { ...SELF_DRAWN, ...CONCEALED })).split('\n');
+  expect(firstLine).toBe('Total: 13 faan (the most possible)');
 });
 
 test('only the dealer can have a heavenly hand', () => {
