@@ -54,6 +54,8 @@ export const SCORING_SECTIONS: Section[] = [
       { name: 'No flowers', chinese: '無花', faan: 1, explanation: 'You had no flowers and no seasons.' },
       { name: 'Seat flower or season', chinese: '正花', faan: 1, explanation: 'For each one with your seat’s number. These two count if you sit East.', example: 'f1 f5' },
       { name: 'All four flowers, or all four seasons', chinese: '一台花', faan: 2, explanation: 'For each full group. This replaces the 1 for your own number in that group.', example: 'f1234' },
+      { name: 'Flowers hand', chinese: '花糊', faan: 3, explanation: 'You win as soon as you draw your seventh flower or season, whatever your other tiles are. Nothing else is added.', example: 'f1234567' },
+      { name: 'Big flowers hand', chinese: '大花糊', faan: 8, explanation: 'You played on after seven, and drew the eighth. Nothing else is added.', example: 'f12345678' },
     ],
   },
   {
@@ -69,7 +71,7 @@ export const SCORING_SECTIONS: Section[] = [
   },
   {
     heading: 'Limit hands',
-    introduction: 'These rare hands have a score of their own, so nothing above is added for their tiles, winds, dragons or flowers. The ones worth 10 can still earn faan for how you won.',
+    introduction: 'These rare hands have a score of their own, so nothing above is added for their tiles, winds, dragons or flowers. The ones worth 10 can still earn faan for how you won. If your table stops at 10 or 8, every hand here scores exactly that.',
     rules: [
       { name: 'All honors', chinese: '字一色', faan: 10, explanation: 'Only winds and dragons.', example: 'hEEE hSSS hRRR hGGG hNN' },
       { name: 'All terminals', chinese: '么九', faan: 10, explanation: 'Every tile is a 1 or a 9.', example: 'd111 d999 b111 b999 c11' },
@@ -89,9 +91,9 @@ export const SCORING_SECTIONS: Section[] = [
 
 export const TABLE_DIFFERENCES = [
   'The fewest faan you need to win. Here it’s 3.',
-  'The most a hand can score. Here it’s 13, and some tables stop at 10 or 8.',
+  'The most a hand can score. It’s usually 13, 10 or 8, and the calculator lets you choose.',
   'Seven pairs. Some tables don’t allow it.',
   'The ruby, pearl and jade dragons. Many tables don’t play them.',
-  'Flowers and seasons. Some tables leave them out. Others pay more for having seven or eight, which isn’t counted here.',
+  'Flowers and seasons. Some tables leave them out, and some don’t let seven or eight of them win.',
   'Winning after two kongs in a row. Some tables pay more for it, which isn’t counted here.',
 ];

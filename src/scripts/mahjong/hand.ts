@@ -18,6 +18,7 @@ type Counts = Record<TileId, number>;
 const TILES_WITHOUT_KONGS = 14;
 const MOST_KONGS = 4;
 const COPIES_OF_A_TILE = 4;
+const FLOWERS_TO_WIN = 7;
 const ORPHANS = ALL_TILES.filter((tile) => isHonor(tile) || isOneOrNine(tile));
 
 export const tilesInPlay = (hand: TileId[]) => hand.filter((tile) => !isBonus(tile));
@@ -43,6 +44,19 @@ export function readHand(hand: TileId[]): Reading[] {
   const tiles = sortTiles(tilesInPlay(hand));
   if (tiles.length < TILES_WITHOUT_KONGS) return [];
   return [...readSets(tiles), ...readPairs(tiles), ...readOrphans(tiles)];
+}
+
+export function isWinning(hand: TileId[]): boolean {
+  return readHand(hand).length > 0 || isFlowerWin(hand);
+}
+
+// Someone whose other tiles win too must have played on, so those are what count.
+export function isFlowerWin(hand: TileId[]): boolean {
+  return hand.filter(isBonus).length >= FLOWERS_TO_WIN && readHand(hand).length === 0;
+}
+
+export function hasAllFlowers(hand: TileId[]): boolean {
+  return ALL_TILES.filter(isBonus).every((tile) => hand.includes(tile));
 }
 
 // Every kong adds one tile, so the number of tiles tells how many of the fours are kongs.

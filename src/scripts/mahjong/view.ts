@@ -1,5 +1,5 @@
-import { countOf, foursOf, readHand, tilesInPlay, tilesNeeded, type TileSet } from './hand.ts';
-import { DEALER, type Part, type RareWin, type Win } from './score.ts';
+import { countOf, foursOf, hasAllFlowers, isFlowerWin, readHand, tilesInPlay, tilesNeeded, type TileSet } from './hand.ts';
+import { DEALER, type Part, type RareWin, type Score, type Win } from './score.ts';
 import { tileSvg } from './tile-art.ts';
 import { isBonus, sortTiles, TILE_GROUPS, tileName, type TileId } from './tiles.ts';
 
@@ -18,6 +18,7 @@ export function tileLabel(tile: TileId, count: number): string {
 
 export function handStatus(hand: TileId[]): string {
   if (readHand(hand).length > 0) return 'A winning hand';
+  if (isFlowerWin(hand)) return hasAllFlowers(hand) ? 'All eight flowers win' : 'Seven flowers win';
   const count = tilesInPlay(hand).length;
   const needed = tilesNeeded(hand);
   return count < needed ? `${count} of ${needed} tiles` : 'Not a winning hand yet';
@@ -46,7 +47,8 @@ function removeButtonHtml(tile: TileId): string {
 
 export function setsHtml(hand: TileId[]): string {
   const bonusTiles = sortTiles(hand.filter(isBonus));
-  const sets = readHand(hand)[0].sets.map(({ tiles }: TileSet) => tiles);
+  const [reading] = readHand(hand);
+  const sets = reading?.sets.map(({ tiles }: TileSet) => tiles) ?? [];
   return [...sets, bonusTiles]
     .filter((tiles) => tiles.length > 0)
     .map((tiles) => `<li role="img" aria-label="${spokenTiles(tiles)}">${tiles.map(tileSvg).join('')}</li>`)
@@ -79,4 +81,8 @@ export function partsHtml(parts: Part[]): string {
   return parts
     .map(({ name, faan, reason }) => `<li><span>${name}<small>${reason}</small></span><strong>${faan}</strong></li>`)
     .join('');
+}
+
+export function capExplanation({ total, isCapped }: Score): string {
+  return isCapped ? `${total} is the most a hand can score.` : '';
 }

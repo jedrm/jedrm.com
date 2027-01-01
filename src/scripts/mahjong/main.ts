@@ -1,8 +1,8 @@
-import { canAdd, countOf, readHand } from './hand.ts';
-import { FAAN_TO_WIN, isAlwaysConcealed, isNineGates, possibleRareWins, scoreHand, type RareWin, type Win } from './score.ts';
-import { CAP_EXPLANATION, summarize } from './summary.ts';
+import { canAdd, countOf, isFlowerWin, isWinning } from './hand.ts';
+import { FAAN_TO_WIN, isAlwaysConcealed, isNineGates, possibleRareWins, scoreHand, USUAL_MAXIMUM, type RareWin, type Win } from './score.ts';
+import { summarize } from './summary.ts';
 import type { TileId, Wind } from './tiles.ts';
-import { handHtml, handStatus, partsHtml, rareWinsHtml, setsHtml, tileGroupsHtml, tileLabel } from './view.ts';
+import { capExplanation, handHtml, handStatus, partsHtml, rareWinsHtml, setsHtml, tileGroupsHtml, tileLabel } from './view.ts';
 
 type Screen = 'tiles' | 'questions' | 'result';
 
@@ -36,6 +36,7 @@ const answers: Record<string, (value: string) => Partial<Win>> = {
   round: (value) => ({ round: value as Wind }),
   drawn: (value) => ({ isSelfDrawn: value === 'Yes' }),
   concealed: (value) => ({ isConcealed: value === 'Yes' }),
+  maximum: (value) => ({ mostFaan: Number(value) }),
 };
 
 tileGroups.addEventListener('click', ({ target }) => {
@@ -71,7 +72,7 @@ drawHand();
 reveal('tiles');
 
 function createWin(): Win {
-  return { seat: 'East', round: 'East', isSelfDrawn: false, isConcealed: false, rareWins: new Set() };
+  return { seat: 'East', round: 'East', isSelfDrawn: false, isConcealed: false, rareWins: new Set(), mostFaan: USUAL_MAXIMUM };
 }
 
 function tileOf(target: EventTarget | null): TileId | undefined {
@@ -86,7 +87,7 @@ function open(screen: Screen) {
 
 function show(screen: Screen) {
   // Back can lead to a hand that has been cleared since.
-  const isReachable = screen === 'tiles' || readHand(hand).length > 0;
+  const isReachable = screen === 'tiles' || isWinning(hand);
   const shown = isReachable ? screen : 'tiles';
   if (shown === 'questions') drawQuestions();
   if (shown === 'result') drawResult();
@@ -121,7 +122,7 @@ function drawHand() {
   status.textContent = handStatus(hand);
   removeHint.hidden = hand.length === 0;
   handTiles.innerHTML = handHtml(hand);
-  nextButton.hidden = readHand(hand).length === 0;
+  nextButton.hidden = !isWinning(hand);
   publishBarHeight();
 }
 
@@ -143,6 +144,8 @@ function drawQuestions() {
   const possible = possibleRareWins(hand, win);
   win = { ...win, rareWins: new Set(possible.filter((rareWin) => win.rareWins.has(rareWin))) };
   byId('sets').innerHTML = setsHtml(hand);
+  byId('flower-win').hidden = !isFlowerWin(hand);
+  byId('win-questions').hidden = isFlowerWin(hand);
   byId('concealed-question').hidden = isAlwaysConcealed(hand);
   byId('nine-gates').hidden = !isNineGates(hand);
   drawAnswers();
@@ -155,6 +158,7 @@ function drawAnswers() {
     round: win.round,
     drawn: win.isSelfDrawn ? 'Yes' : 'No',
     concealed: win.isConcealed ? 'Yes' : 'No',
+    maximum: String(win.mostFaan),
   };
   for (const button of questions.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(chosen[button.dataset.question!] === button.value));
@@ -166,7 +170,7 @@ function drawResult() {
   byId('total').textContent = String(score.total);
   byId('too-low').hidden = score.total >= FAAN_TO_WIN;
   byId('parts').innerHTML = partsHtml(score.parts);
-  byId('cap').textContent = score.isCapped ? CAP_EXPLANATION : '';
+  byId('cap').textContent = capExplanation(score);
   summary.textContent = summarize(score);
   showCopyState('ready');
 }
@@ -198,7 +202,8 @@ function showCopyState(state: keyof typeof COPY_LABELS) {
 
 function startOver() {
   hand = [];
-  win = createWin();
+  // The next hand is most likely at the same table.
+  win = { ...createWin(), mostFaan: win.mostFaan };
   drawHand();
   open('tiles');
 }
