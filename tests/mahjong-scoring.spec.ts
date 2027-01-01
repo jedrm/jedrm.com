@@ -6,7 +6,7 @@ import { doubleTextSize, expectLight, expectNoSidewaysScroll, ownScripts } from 
 
 const ADDRESS = '/apps/mahjong/scoring/';
 // The example tiles need more room than the site's usual 100 KB.
-const MOST_BYTES = 135_000;
+const MOST_BYTES = 140_000;
 const PLAIN_HAND = 'd123 b456 c789 b22';
 
 // What the guide leaves out of an example, because the hand's other tiles or answers don't matter there.
@@ -35,7 +35,7 @@ for (const { name, faan, example = '' } of rules) {
   test(`the calculator gives ${faan} for ${name}, as the guide says`, () => {
     const rest = REST_OF_EXAMPLE[name] ?? {};
     const hand = tiles(`${example} ${rest.tiles ?? ''}`.trim());
-    const win: Win = { seat: 'East', round: 'East', isSelfDrawn: false, isConcealed: false, rareWins: new Set(), ...rest.answers };
+    const win: Win = { seat: 'East', round: 'East', isSelfDrawn: false, isConcealed: false, mostFaan: 13, rareWins: new Set(), ...rest.answers };
     const parts = scoreHand(hand, win).parts.map((part) => `${part.name} ${part.faan}`);
     expect(parts).toContain(`${rest.scoredAs ?? name} ${faan}`);
   });

@@ -7,7 +7,7 @@ type Answers = Partial<Omit<Win, 'rareWins'>> & { rareWins?: RareWin[] };
 
 // A win that adds nothing: West has no use for the first flower.
 const winWith = ({ rareWins = [], ...answers }: Answers): Win => ({
-  seat: 'West', round: 'West', isSelfDrawn: false, isConcealed: false, ...answers, rareWins: new Set(rareWins),
+  seat: 'West', round: 'West', isSelfDrawn: false, isConcealed: false, mostFaan: 13, ...answers, rareWins: new Set(rareWins),
 });
 const score = (hand: string, answers: Answers = {}) => scoreHand(tiles(hand), winWith(answers));
 const partsOf = (hand: string, answers: Answers = {}) => score(hand, answers).parts.map(({ name, faan }) => `${name} ${faan}`);
@@ -184,4 +184,40 @@ test('only the dealer can have a heavenly hand', () => {
   const firstTurn = { ...CONCEALED, rareWins: ['firstTurn'] } satisfies Answers;
   expect(partsOf(CHOWS, { ...firstTurn, ...SELF_DRAWN, seat: 'East' })).toEqual(['Heavenly hand 13']);
   expect(partsOf(CHOWS, { ...firstTurn, seat: 'South' })).toEqual(['Earthly hand 13']);
+});
+
+for (const [hand, part] of [
+  ['f1234567', 'Flowers hand 3'],
+  ['f12345678', 'Big flowers hand 8'],
+  ['d1379 b258 hESWRG f1234567', 'Flowers hand 3'],
+]) {
+  test(`${hand} wins with only its flowers`, () => {
+    expect(partsOf(hand, { ...SELF_DRAWN, ...CONCEALED, seat: 'East' })).toEqual([part]);
+  });
+}
+
+test('a hand that wins without its flowers is scored as usual', () => {
+  expect(partsOf(`${CHOWS} f1234567`)).toEqual(['All chows 1', 'All four flowers 2', 'Seat season 1']);
+});
+
+for (const [mostFaan, hand, ...parts] of [
+  [8, 'd19 b19 c19 hESWNRGB hE', 'Thirteen orphans 8'],
+  [10, 'd19 b19 c19 hESWNRGB hE', 'Thirteen orphans 10'],
+  [8, 'hEEE hSSS hRRR hGGG hNN', 'All honors 8'],
+  [10, 'hEEE hSSS hRRR hGGG hNN', 'All honors 10'],
+  [13, 'hEEE hSSS hRRR hGGG hNN', 'All honors 10', 'Self-draw 1'],
+  [8, 'f12345678', 'Big flowers hand 8'],
+] as [number, string, ...string[]][]) {
+  test(`${hand} scores ${parts.join(', ')} when ${mostFaan} is the most`, () => {
+    expect(partsOf(hand, { ...SELF_DRAWN, mostFaan })).toEqual(parts);
+  });
+}
+
+test('no hand scores more than the table allows', () => {
+  const totals = [8, 10, 13].map((mostFaan) => score('d111 d333 d555 d777 d99', { ...SELF_DRAWN, mostFaan }).total);
+  expect(totals).toEqual([8, 10, 12]);
+});
+
+test('says when a total stops at the table’s maximum', () => {
+  expect(summarize(score('d111 d333 d555 d777 d99', { mostFaan: 10 })).split('\n')[0]).toBe('Total: 10 faan (the most possible)');
 });

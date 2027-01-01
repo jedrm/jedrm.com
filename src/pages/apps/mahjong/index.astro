@@ -2,19 +2,16 @@
 import '../../../styles/app.css';
 import '../../../styles/mahjong.css';
 import NightSky from '../../../components/NightSky.astro';
+import Question from '../../../components/Question.astro';
 import Layout from '../../../layouts/Layout.astro';
+import { MAXIMUMS } from '../../../scripts/mahjong/score.ts';
 import { WINDS } from '../../../scripts/mahjong/tiles.ts';
 
 const preview = {
   picture: '/previews/mahjong.png',
   pictureDescription: 'Three dragon tiles from mahjong, under an aurora',
 };
-const questions = [
-  { name: 'seat', label: 'Your seat', options: WINDS },
-  { name: 'round', label: 'Round', options: WINDS },
-  { name: 'drawn', label: 'Did you draw the winning tile yourself?', options: ['Yes', 'No'] },
-  { name: 'concealed', label: 'Was your hand concealed? (no discards taken before the win)', options: ['Yes', 'No'] },
-];
+const YES_OR_NO = ['Yes', 'No'];
 ---
 
 <Layout title="Mahjong calculator | Jed Rendo Magracia" description="Tap in your mahjong tiles to see what the hand is worth, and why." preview={preview}>
@@ -30,27 +27,22 @@ const questions = [
       <section id="questions-screen" class="screen" aria-labelledby="questions-heading" tabindex="-1" hidden>
         <h2 id="questions-heading">How you won</h2>
         <ul id="sets" class="sets" aria-label="Your hand"></ul>
+        <p id="flower-win" class="note">Your flowers win on their own, so nothing else adds faan.</p>
         <div id="questions">
-          {
-            questions.map(({ name, label, options }) => (
-              <div id={`${name}-question`} role="group" aria-labelledby={`${name}-label`}>
-                <h3 id={`${name}-label`} class="label">{label}</h3>
-                {name === 'concealed' && (
-                  <p id="nine-gates" class="note">These tiles are nine gates, worth 10 faan, but only if your hand was concealed.</p>
-                )}
-                <div class="choices">
-                  {options.map((option) => (
-                    <button type="button" data-question={name} value={option}>{option}</button>
-                  ))}
-                </div>
-              </div>
-            ))
-          }
+          <div id="win-questions">
+            <Question name="seat" label="Your seat" options={WINDS} />
+            <Question name="round" label="Round" options={WINDS} />
+            <Question name="drawn" label="Did you draw the winning tile yourself?" options={YES_OR_NO} />
+            <Question name="concealed" label="Was your hand concealed? (no discards taken before the win)" options={YES_OR_NO}>
+              <p id="nine-gates" class="note">These tiles are nine gates, but only if your hand was concealed.</p>
+            </Question>
+            <details>
+              <summary>Anything rare?</summary>
+              <div id="rare-wins" class="rare-wins"></div>
+            </details>
+          </div>
+          <Question name="maximum" label="The most faan a hand can score at your table" options={MAXIMUMS} />
         </div>
-        <details>
-          <summary>Anything rare?</summary>
-          <div id="rare-wins" class="rare-wins"></div>
-        </details>
       </section>
       <section id="result-screen" class="screen" aria-labelledby="result-heading" tabindex="-1" hidden>
         <h2 id="result-heading">Your result</h2>

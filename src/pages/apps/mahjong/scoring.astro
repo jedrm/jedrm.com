@@ -5,7 +5,7 @@ import '../../../styles/mahjong-scoring.css';
 import ExampleTiles from '../../../components/ExampleTiles.astro';
 import NightSky from '../../../components/NightSky.astro';
 import Layout from '../../../layouts/Layout.astro';
-import { FAAN_TO_WIN, MOST_FAAN, scoreHand } from '../../../scripts/mahjong/score.ts';
+import { FAAN_TO_WIN, scoreHand, USUAL_MAXIMUM } from '../../../scripts/mahjong/score.ts';
 import { SCORING_SECTIONS, SET_KINDS, TABLE_DIFFERENCES } from '../../../scripts/mahjong/scoring-guide.ts';
 import { tiles } from '../../../scripts/mahjong/shorthand.ts';
 import { BLANK_TILE, faceOf } from '../../../scripts/mahjong/tile-art.ts';
@@ -23,6 +23,7 @@ const exampleScore = scoreHand(tiles(exampleHand), {
   isSelfDrawn: true,
   isConcealed: false,
   rareWins: new Set(),
+  mostFaan: USUAL_MAXIMUM,
 });
 ---
 
@@ -37,11 +38,11 @@ const exampleScore = scoreHand(tiles(exampleHand), {
     <NightSky heading="Mahjong scoring" size="short" />
     <main class="page-column guide">
       <p>
-        Faan (<span lang="zh-Hant">番</span>) are the points a hand is worth. Add up everything yours earns. You need at least {FAAN_TO_WIN} to win, and {MOST_FAAN} is the most a hand can score. These are the Hong Kong rules the calculator uses.
+        Faan (<span lang="zh-Hant">番</span>) are the points a hand is worth. Add up everything yours earns. You need at least {FAAN_TO_WIN} to win, and {USUAL_MAXIMUM} is usually the most a hand can score. These are the Hong Kong rules the calculator uses.
       </p>
       <section aria-labelledby="winning-hand">
         <h2 id="winning-hand">A winning hand</h2>
-        <p>You win with four sets and a pair, which is 14 tiles. A set is a chow, a triplet or a kong. Seven pairs and thirteen orphans win too, without any sets.</p>
+        <p>You win with four sets and a pair, which is 14 tiles. A set is a chow, a triplet or a kong. Seven pairs, thirteen orphans and seven flowers win too, without any sets.</p>
         <ul class="kinds">
           {
             SET_KINDS.map(({ name, explanation, example }) => (

@@ -7,6 +7,7 @@ const ADDRESS = '/apps/mahjong/';
 // The tiles need more room than the site's usual 100 KB.
 const MOST_BYTES = 115_000;
 const WINNING_HAND = 'd123 d456 d888 hEEE hRR';
+const MAXIMUM = 'The most faan a hand can score at your table';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const tileButton = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}(, \\d in your hand)?$`) });
@@ -172,7 +173,7 @@ test('does not ask whether seven pairs were concealed', async ({ page }) => {
 });
 
 test('says that nine gates has to be concealed', async ({ page }) => {
-  const note = page.getByText('These tiles are nine gates, worth 10 faan, but only if your hand was concealed.');
+  const note = page.getByText('These tiles are nine gates, but only if your hand was concealed.');
   await openQuestions(page, 'c11123456788999');
   await expect(note).toBeVisible();
   await answer(page, /concealed/, 'Yes');
@@ -199,6 +200,41 @@ test('says when the parts add up to more than a hand can score', async ({ page }
   await button(page, 'See the result').click();
   await expect(total(page)).toHaveText('13 faan');
   await expect(page.getByText('13 is the most a hand can score.', { exact: true })).toBeVisible();
+});
+
+test('lets the table choose the most a hand can score', async ({ page }) => {
+  await openQuestions(page, 'd123 d99 hRRR hGGG hBBB');
+  await expect(question(page, MAXIMUM).getByRole('button', { name: '13' })).toHaveAttribute('aria-pressed', 'true');
+  await answer(page, MAXIMUM, '10');
+  await button(page, 'See the result').click();
+  await expect(total(page)).toHaveText('10 faan');
+  await expect(page.getByText('10 is the most a hand can score.', { exact: true })).toBeVisible();
+});
+
+test('remembers the maximum for the next hand', async ({ page }) => {
+  await openQuestions(page);
+  await answer(page, MAXIMUM, '8');
+  await button(page, 'See the result').click();
+  await button(page, 'Score another hand').click();
+  await tapIn(page, WINNING_HAND);
+  await nextButton(page).click();
+  await expect(question(page, MAXIMUM).getByRole('button', { name: '8' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('seven flowers win without a full hand', async ({ page }) => {
+  await openCalculator(page);
+  await tapIn(page, 'd1 f123456');
+  await expect(nextButton(page)).toBeHidden();
+  await tapIn(page, 'f7');
+  await expect(handStatus(page)).toHaveText('Seven flowers win');
+  await nextButton(page).click();
+  await expect(page.getByText('Your flowers win on their own, so nothing else adds faan.')).toBeVisible();
+  await expect(question(page, 'Your seat')).toBeHidden();
+  await expect(page.getByText('Anything rare?')).toBeHidden();
+  await expect(question(page, MAXIMUM)).toBeVisible();
+  await button(page, 'See the result').click();
+  await expect(total(page)).toHaveText('3 faan');
+  await expect(parts(page)).toHaveText(['Flowers handYou drew seven flowers and seasons3']);
 });
 
 test('Back returns to the previous screen and keeps the hand', async ({ page }) => {

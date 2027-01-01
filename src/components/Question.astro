@@ -1,0 +1,17 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  options: readonly (string | number)[];
+}
+
+const { name, label, options } = Astro.props;
+---
+
+<div id={`${name}-question`} role="group" aria-labelledby={`${name}-label`}>
+  <h3 id={`${name}-label`} class="label">{label}</h3>
+  <slot />
+  <div class="choices">
+    {options.map((option) => <button type="button" data-question={name} value={option}>{option}</button>)}
+  </div>
+</div>

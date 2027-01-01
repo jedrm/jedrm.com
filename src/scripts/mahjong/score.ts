@@ -1,6 +1,6 @@
 // Hong Kong rules, as in https://en.wikipedia.org/wiki/Hong_Kong_mahjong_scoring_rules
 // The ruby, pearl and jade dragons aren't listed there. Tables that play them count them as limit hands.
-import { countOf, readHand, tilesInPlay, type Reading, type SetKind } from './hand.ts';
+import { countOf, hasAllFlowers, isFlowerWin, readHand, tilesInPlay, type Reading, type SetKind } from './hand.ts';
 import {
   DRAGON_TILES,
   FLOWER_TILES,
@@ -27,6 +27,8 @@ export interface Win {
   isSelfDrawn: boolean;
   isConcealed: boolean;
   rareWins: ReadonlySet<RareWin>;
+  // Tables agree on the most a hand can score.
+  mostFaan: number;
 }
 
 export interface Part {
@@ -46,7 +48,8 @@ interface LimitPart extends Part {
 }
 
 export const FAAN_TO_WIN = 3;
-export const MOST_FAAN = 13;
+export const MAXIMUMS = [8, 10, 13];
+export const USUAL_MAXIMUM = 13;
 export const DEALER: Wind = 'East';
 
 const NINE_GATES = [1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9];
@@ -58,8 +61,9 @@ const DRAGON_HANDS = [
 const AMOUNTS: Record<number, string> = { 3: 'Three', 4: 'Four' };
 
 export function scoreHand(hand: TileId[], win: Win): Score {
+  if (isFlowerWin(hand)) return totalUp([flowerWinPart(hand)], win.mostFaan);
   const scores = scorableReadings(hand, win).flatMap((reading) =>
-    waysToScore(reading, hand, win).map(totalUp),
+    waysToScore(reading, hand, win).map((parts) => totalUp(parts, win.mostFaan)),
   );
   return scores.reduce((best, score) => (score.total > best.total ? score : best));
 }
@@ -97,9 +101,9 @@ function scorableReadings(hand: TileId[], win: Win): Reading[] {
   return readings.filter(({ shape }) => shape === 'sets' || canBeConcealed);
 }
 
-function totalUp(parts: Part[]): Score {
+function totalUp(parts: Part[], mostFaan: number): Score {
   const sum = parts.reduce((total, { faan }) => total + faan, 0);
-  return { total: Math.min(sum, MOST_FAAN), parts, isCapped: sum > MOST_FAAN };
+  return { total: Math.min(sum, mostFaan), parts, isCapped: sum > mostFaan };
 }
 
 // A limit hand can also be scored as an ordinary one, which sometimes pays more.
@@ -114,9 +118,15 @@ function waysToScore(reading: Reading, hand: TileId[], win: Win): Part[][] {
     ...winParts(possibleWin, reading.shape !== 'sets'),
   ];
   const limits = limitParts(reading, possibleWin).map(({ isAlwaysConcealed = false, ...limit }) =>
-    limit.faan === MOST_FAAN ? [limit] : [limit, ...winParts(possibleWin, isAlwaysConcealed)],
+    limit.faan >= win.mostFaan ? [{ ...limit, faan: win.mostFaan }] : [limit, ...winParts(possibleWin, isAlwaysConcealed)],
   );
   return [...limits, ordinary];
+}
+
+function flowerWinPart(hand: TileId[]): Part {
+  return hasAllFlowers(hand)
+    ? { name: 'Big flowers hand', faan: 8, reason: 'You drew all eight flowers and seasons' }
+    : { name: 'Flowers hand', faan: 3, reason: 'You drew seven flowers and seasons' };
 }
 
 function limitParts(reading: Reading, win: Win): LimitPart[] {
