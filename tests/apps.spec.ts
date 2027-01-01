@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { doubleTextSize, expectLightAndSelfContained, expectNoSidewaysScroll, ownScripts } from './support/page-checks.ts';
 import { answerAsPokeApi } from './support/pokeapi.ts';
 
-const appNames = ['Bill splitter', 'Random Pokémon', 'Mahjong calculator'];
+const appNames = ['Bill splitter', 'Random Pokémon', 'Mahjong calculator', 'Choice spinner'];
 
 const boxes = (page: Page) => page.getByRole('main').getByRole('listitem').getByRole('link');
 const box = (page: Page, name: string) => page.getByRole('main').getByRole('link', { name, exact: true });
@@ -35,6 +35,7 @@ test('the whole box is the link', async ({ page }) => {
   for (const name of appNames) {
     for (const [across, down] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
       await page.goto('/apps/');
+      await box(page, name).scrollIntoViewIfNeeded();
       const { x, y, width, height } = (await box(page, name).locator('svg').boundingBox())!;
       await page.mouse.click(x + inset + across * (width - 2 * inset), y + inset + down * (height - 2 * inset));
       await expect(heading(page)).toHaveText(name);

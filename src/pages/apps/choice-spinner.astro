@@ -1,0 +1,68 @@
+---
+import '../../styles/app.css';
+import '../../styles/choice-spinner.css';
+import NightSky from '../../components/NightSky.astro';
+import Layout from '../../layouts/Layout.astro';
+
+const preview = {
+  picture: '/previews/choice-spinner.png',
+  pictureDescription: 'A spinning reel of colored rows under an aurora',
+};
+---
+
+<Layout title="Choice spinner | Jed Rendo Magracia" description="List your choices, set their chances, and spin to pick one." preview={preview}>
+  <div class="app choice-spinner">
+    <NightSky heading="Choice spinner" size="short" />
+    <main class="page-column">
+      <noscript>
+        <p class="form-section">The choice spinner needs JavaScript, because it works everything out in your browser.</p>
+      </noscript>
+      <div id="spinner" class="spinner" hidden>
+        <section id="stage" class="stage" aria-label="Spinner">
+          <div id="reel" class="reel">
+            <div id="strip" class="strip" aria-hidden="true"></div>
+            <p id="empty-reel">Add at least two choices</p>
+          </div>
+          {/* Screen readers get the result from the status, not every name that passes. */}
+          <div class="outcome" aria-hidden="true">
+            <p id="readout" class="readout"></p>
+            <p id="odds" class="odds"></p>
+          </div>
+          <p id="status" class="sr-only" role="status"></p>
+        </section>
+        <section id="editor" class="form-section editor" aria-labelledby="choices-heading">
+          <h2 id="choices-heading">Your choices</h2>
+          <p class="hint">One per line. You can paste a whole list.</p>
+          <ul id="choices" class="lines" aria-label="Choices"></ul>
+          <div class="list-actions">
+            <button id="add" class="plain" type="button">Add a choice</button>
+            <button id="remove-all" class="plain" type="button">Remove all</button>
+          </div>
+          <p class="notice">
+            <span id="notice" role="status"></span>
+            <button id="undo" class="plain" type="button" hidden>Undo</button>
+          </p>
+          <p id="count" class="note"></p>
+          <label class="take-out">
+            <input id="take-out" type="checkbox" autocomplete="off" />
+            Take each pick out before the next spin
+          </label>
+          <div id="picks" class="picks" hidden>
+            <h3 id="picks-heading">Picked so far</h3>
+            <ol id="picked" aria-labelledby="picks-heading"></ol>
+            <button id="clear-picks" class="plain" type="button"></button>
+          </div>
+        </section>
+      </div>
+      <p class="all-apps">
+        <a href="/apps/">All apps</a>
+      </p>
+    </main>
+    <div id="bar" class="bar on-night" hidden>
+      <div class="page-column">
+        <button id="main-button" class="main-button" type="button"></button>
+      </div>
+    </div>
+  </div>
+  <script src="../../scripts/choice-spinner/main.ts"></script>
+</Layout>

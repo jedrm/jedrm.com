@@ -3,12 +3,14 @@ import DragonTilesScene from '../../components/DragonTilesScene.astro';
 import NightSky from '../../components/NightSky.astro';
 import PokeBallScene from '../../components/PokeBallScene.astro';
 import ReceiptScene from '../../components/ReceiptScene.astro';
+import ReelScene from '../../components/ReelScene.astro';
 import Layout from '../../layouts/Layout.astro';
 
 const apps = [
   { name: 'Bill splitter', address: '/apps/bill-splitter/', Scene: ReceiptScene },
   { name: 'Random Pokémon', address: '/apps/random-pokemon/', Scene: PokeBallScene },
   { name: 'Mahjong calculator', address: '/apps/mahjong/', Scene: DragonTilesScene },
+  { name: 'Choice spinner', address: '/apps/choice-spinner/', Scene: ReelScene },
 ];
 
 const preview = {
