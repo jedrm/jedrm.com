@@ -132,10 +132,10 @@ test('scores a hand and says why', async ({ page }) => {
   await button(page, 'See the result').click();
   await expect(total(page)).toHaveText('6 faan');
   await expect(parts(page)).toHaveText([
-    'Mixed one suitOnly dots, plus winds and dragons3',
-    'Your seat windThree East tiles, and you sat East1',
-    'Your flowerPlum is number 1, which matches East1',
-    'Drew it yourselfThe winning tile came from the wall1',
+    'Half flushOnly dots, plus winds and dragons3',
+    'Seat windThree East tiles, and you sat East1',
+    'Seat flowerPlum is number 1, which matches East1',
+    'Self-drawThe winning tile came from the wall1',
   ]);
   await expect(page.getByText('Too low to win.')).toBeHidden();
 });
@@ -157,7 +157,7 @@ test('offers only rare wins that are possible, and forgets one that no longer is
   await answer(page, 'Did you draw the winning tile yourself?', 'Yes');
   await page.getByRole('checkbox', { name: 'I drew it right after a kong' }).check();
   await button(page, 'See the result').click();
-  await expect(parts(page).filter({ hasText: 'Drew after a kong' })).toBeVisible();
+  await expect(parts(page).filter({ hasText: 'Win by kong' })).toBeVisible();
   await button(page, 'Change your answers').click();
   await answer(page, 'Did you draw the winning tile yourself?', 'No');
   await answer(page, 'Did you draw the winning tile yourself?', 'Yes');
@@ -189,7 +189,7 @@ test('says when a hand scores too low to win', async ({ page }) => {
   await openResult(page, 'd123 b567 c234 b888 c99 f3');
   await expect(total(page)).toHaveText('0 faan');
   await expect(page.getByText('Too low to win. You need at least 3 faan.')).toBeVisible();
-  await expect(copiedText(page)).toContainText('My mahjong hand scored 0 faan (3 needed to win)');
+  await expect(copiedText(page)).toContainText('Total: 0 faan (3 needed to win)');
 });
 
 test('says when the parts add up to more than a hand can score', async ({ page }) => {
@@ -235,7 +235,7 @@ test.describe('copying the result', () => {
     await expect(button(page, 'Copied')).toBeVisible();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toBe(await copiedText(page).textContent());
-    expect(copied).toContain('I won a mahjong hand with 6 faan!\nDots 1-2-3, Dots 4-5-6, Dots 8 ×3, East ×3, Red dragon ×2\n');
+    expect(copied).toContain('Total: 6 faan\nHalf flush: 3\nSeat wind: 1\nRound wind: 1\nNo flowers: 1\n');
     await expect(button(page, 'Copy result')).toBeVisible();
   });
 

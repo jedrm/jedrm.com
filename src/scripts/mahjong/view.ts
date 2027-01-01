@@ -1,5 +1,5 @@
 import { countOf, foursOf, readHand, tilesInPlay, tilesNeeded, type TileSet } from './hand.ts';
-import type { Part, RareWin, Win } from './score.ts';
+import { DEALER, type Part, type RareWin, type Win } from './score.ts';
 import { tileSvg } from './tile-art.ts';
 import { isBonus, sortTiles, TILE_GROUPS, tileName, type TileId } from './tiles.ts';
 
@@ -65,7 +65,7 @@ export function rareWinsHtml(possible: RareWin[], win: Win): string {
     afterKong: 'I drew it right after a kong',
     robbedKong: 'I took it from someone adding to their kong',
     finishedPair: 'It finished my pair, and I drew all four triplets myself',
-    firstTurn: win.seat === 'East' ? 'I won with my starting tiles' : 'I won on East’s first discard',
+    firstTurn: win.seat === DEALER ? 'I was the dealer, and won with my starting tiles' : 'I won on the dealer’s first discard',
   };
   return possible
     .map((rareWin) => {

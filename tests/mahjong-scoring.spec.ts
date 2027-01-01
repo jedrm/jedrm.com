@@ -6,25 +6,26 @@ import { doubleTextSize, expectLight, expectNoSidewaysScroll, ownScripts } from 
 
 const ADDRESS = '/apps/mahjong/scoring/';
 // The example tiles need more room than the site's usual 100 KB.
-const MOST_BYTES = 130_000;
+const MOST_BYTES = 135_000;
 const PLAIN_HAND = 'd123 b456 c789 b22';
 
 // What the guide leaves out of an example, because the hand's other tiles or answers don't matter there.
 const REST_OF_EXAMPLE: Record<string, { tiles?: string; answers?: Partial<Win>; scoredAs?: string }> = {
   'Red, green or white dragon': { tiles: PLAIN_HAND, scoredAs: 'Red dragon' },
-  'Your seat wind': { tiles: PLAIN_HAND, answers: { seat: 'South' } },
+  'Seat wind': { tiles: PLAIN_HAND, answers: { seat: 'South' } },
   'Round wind': { tiles: PLAIN_HAND },
   'No flowers': { tiles: `${PLAIN_HAND} hNNN` },
-  'Your flower or season': { tiles: `${PLAIN_HAND} hNNN`, scoredAs: 'Your season' },
+  'Seat flower or season': { tiles: `${PLAIN_HAND} hNNN`, scoredAs: 'Seat season' },
   'All four flowers, or all four seasons': { tiles: `${PLAIN_HAND} hNNN`, scoredAs: 'All four flowers' },
-  'Drew it yourself': { tiles: `${PLAIN_HAND} hNNN`, answers: { isSelfDrawn: true } },
+  'Self-draw': { tiles: `${PLAIN_HAND} hNNN`, answers: { isSelfDrawn: true } },
   'Concealed hand': { tiles: `${PLAIN_HAND} hNNN`, answers: { isConcealed: true } },
   'Last tile': { tiles: `${PLAIN_HAND} hNNN`, answers: { rareWins: new Set(['lastTile']) } },
-  'Drew after a kong': { tiles: `${PLAIN_HAND} hNNNN`, answers: { isSelfDrawn: true, rareWins: new Set(['afterKong']) } },
-  'Robbed a kong': { tiles: `${PLAIN_HAND} hNNN`, answers: { rareWins: new Set(['robbedKong']) } },
+  'Win by kong': { tiles: `${PLAIN_HAND} hNNNN`, answers: { isSelfDrawn: true, rareWins: new Set(['afterKong']) } },
+  'Robbing the kong': { tiles: `${PLAIN_HAND} hNNN`, answers: { rareWins: new Set(['robbedKong']) } },
   'Four concealed triplets': { answers: { isConcealed: true, isSelfDrawn: true } },
   'Nine gates': { answers: { isConcealed: true } },
-  'Won on the first turn': { tiles: `${PLAIN_HAND} hNNN`, answers: { isConcealed: true, isSelfDrawn: true, rareWins: new Set(['firstTurn']) } },
+  'Heavenly hand': { tiles: `${PLAIN_HAND} hNNN`, answers: { isConcealed: true, isSelfDrawn: true, rareWins: new Set(['firstTurn']) } },
+  'Earthly hand': { tiles: `${PLAIN_HAND} hNNN`, answers: { seat: 'South', isConcealed: true, rareWins: new Set(['firstTurn']) } },
 };
 
 const withoutDuplicates = <Item>(items: Item[]) => [...new Set(items)];
@@ -47,9 +48,9 @@ test('lists every rule with its faan', async ({ page }) => {
   await expect(page).toHaveTitle('Mahjong scoring | Jed Rendo Magracia');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mahjong scoring');
   await expect(ruleItems(page)).toHaveCount(rules.length);
-  for (const [position, { name, faan }] of rules.entries()) {
-    await expect(ruleItems(page).nth(position)).toContainText(name);
-    await expect(ruleItems(page).nth(position)).toContainText(`${faan} faan`);
+  for (const [position, { name, chinese, faan }] of rules.entries()) {
+    await expect(ruleItems(page).nth(position)).toContainText(`${name} ${chinese}`);
+    await expect(ruleItems(page).nth(position)).toContainText(`${faan} faan 番`);
   }
   expect(withoutDuplicates(rules.map(({ name }) => name))).toHaveLength(rules.length);
 });
@@ -57,7 +58,7 @@ test('lists every rule with its faan', async ({ page }) => {
 test('works through an example that the calculator scores the same', async ({ page }) => {
   await page.goto(ADDRESS);
   const example = page.getByRole('region', { name: 'An example' });
-  await expect(example.getByRole('listitem')).toHaveText([/Mixed one suit.*3$/, /Your seat wind.*1$/, /Your flower.*1$/, /Drew it yourself.*1$/]);
+  await expect(example.getByRole('listitem')).toHaveText([/Half flush.*3$/, /Seat wind.*1$/, /Seat flower.*1$/, /Self-draw.*1$/]);
   await expect(example).toContainText('6 faan');
 });
 
