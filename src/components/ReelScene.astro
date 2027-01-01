@@ -1,0 +1,22 @@
+---
+const rows = [
+  { color: '#81a1c1', top: 10, height: 6.5, nameWidth: 0 },
+  { color: '#a3be8c', top: 18, height: 16.5, nameWidth: 34 },
+  { color: '#ebcb8b', top: 36, height: 28, nameWidth: 40 },
+  { color: '#88c0d0', top: 65.5, height: 16.5, nameWidth: 28 },
+  { color: '#b48ead', top: 83.5, height: 6.5, nameWidth: 0 },
+];
+---
+
+<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  {
+    rows.map(({ color, top, height, nameWidth }) => (
+      <>
+        <rect x="38" y={top} width="84" height={height} fill={color} />
+        {nameWidth > 0 && <rect x={80 - nameWidth / 2} y={top + height / 2 - 2} width={nameWidth} height="4" rx="2" fill="#2e3440" />}
+      </>
+    ))
+  }
+  <rect x="36.5" y="8.5" width="87" height="83" rx="5" fill="none" stroke="#4c566a" stroke-width="4" />
+  <path fill="#eceff4" stroke="#2e3440" stroke-width="2.4" stroke-linejoin="round" d="M29 41L48 50L29 59zM131 41L112 50L131 59z" />
+</svg>
