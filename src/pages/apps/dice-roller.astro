@@ -1,0 +1,69 @@
+---
+import '../../styles/app.css';
+import '../../styles/dice-roller.css';
+import NightSky from '../../components/NightSky.astro';
+import Layout from '../../layouts/Layout.astro';
+import { KINDS } from '../../scripts/dice-roller/dice.ts';
+import { drawIcon } from '../../scripts/dice-roller/drawing.ts';
+import { TRAY } from '../../scripts/dice-roller/throw.ts';
+
+const preview = {
+  picture: '/previews/dice-roller.png',
+  pictureDescription: 'Two dice under an aurora',
+};
+---
+
+<Layout title="Dice roller | Jed Rendo Magracia" description="Roll up to five dice with 6 to 20 sides, in any mix." preview={preview}>
+  <div class="app dice-roller">
+    <NightSky heading="Dice roller" size="short" />
+    <main class="page-column">
+      <noscript>
+        <p class="form-section">The dice roller needs JavaScript, because it rolls the dice in your browser.</p>
+      </noscript>
+      <div id="roller" class="roller" hidden>
+        <section id="stage" class="stage" aria-label="Roll">
+          <svg id="tray" class="tray" viewBox={`0 0 ${TRAY.width} ${TRAY.height}`} aria-hidden="true"></svg>
+          {/* Screen readers get the result from the status, in one sentence. */}
+          <div class="outcome" aria-hidden="true">
+            <p id="total" class="total"></p>
+            <p id="each" class="each"></p>
+          </div>
+          <p id="status" class="sr-only" role="status"></p>
+        </section>
+        <section id="editor" class="form-section editor" aria-labelledby="dice-heading">
+          <h2 id="dice-heading">Your dice</h2>
+          <ul id="dice" class="rows" aria-label="Dice">
+            {
+              KINDS.map((sides) => (
+                <li data-sides={sides}>
+                  <svg viewBox="-110 -110 220 220" aria-hidden="true" set:html={drawIcon(sides)} />
+                  <span class="kind">{sides} sides</span>
+                  <span class="stepper">
+                    <button type="button" data-step="-1" aria-label={`One fewer die with ${sides} sides`}>−</button>
+                    <span class="count" />
+                    <button type="button" data-step="1" aria-label={`One more die with ${sides} sides`}>+</button>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <p id="count" class="note" role="status"></p>
+          <div id="past-rolls" class="past-rolls" hidden>
+            <h3 id="past-rolls-heading">Past rolls</h3>
+            <ol id="rolls" aria-labelledby="past-rolls-heading"></ol>
+            <button id="clear-rolls" class="plain" type="button">Clear past rolls</button>
+          </div>
+        </section>
+      </div>
+      <p class="all-apps">
+        <a href="/apps/">All apps</a>
+      </p>
+    </main>
+    <div id="bar" class="bar on-night" hidden>
+      <div class="page-column">
+        <button id="main-button" class="main-button" type="button"></button>
+      </div>
+    </div>
+  </div>
+  <script src="../../scripts/dice-roller/main.ts"></script>
+</Layout>

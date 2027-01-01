@@ -1,3 +1,4 @@
+import { randomShare } from '../random.ts';
 import type { Choice } from './choices.ts';
 
 // The part of the reel a choice takes up. The whole reel goes from 0 to 1.
@@ -40,8 +41,4 @@ export function pickSlice(slices: Slice[]): Slice {
 // Away from the edges, so the result never looks like a tie.
 export function restingPoint(slice: Slice): number {
   return slice.start + shareOf(slice) * (0.1 + 0.8 * randomShare());
-}
-
-function randomShare(): number {
-  return crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 }

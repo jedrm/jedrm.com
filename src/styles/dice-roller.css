@@ -1,0 +1,169 @@
+:root {
+  --bar-height: 4.6rem;
+}
+
+/* The roll */
+.stage {
+  padding-block: 1.2rem 1.4rem;
+  text-align: center;
+}
+
+.tray {
+  display: block;
+  width: 100%;
+  border-radius: 0.6rem;
+  background: var(--color-night);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* As tall without a result, so nothing jumps. */
+.outcome {
+  min-height: 7.4rem;
+  padding-top: 0.6rem;
+}
+
+.total {
+  font: 400 3.4rem/1.05 var(--font-serif);
+}
+
+.each {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.1rem;
+  font-size: 1rem;
+}
+
+.outcome .each {
+  justify-content: center;
+}
+
+.each span {
+  white-space: nowrap;
+}
+
+/* The dice */
+.rows {
+  border: 2px solid var(--color-mountain-near);
+  border-radius: 0.4rem;
+  background: #fff;
+}
+
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 3.2rem;
+  padding-left: 0.6rem;
+}
+
+.rows li + li {
+  border-top: 1px solid var(--color-snow-shade);
+}
+
+.rows svg {
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.kind {
+  flex: 1;
+  padding-left: 0.7rem;
+  white-space: nowrap;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.stepper button {
+  width: 2.5rem;
+  min-height: 2.75rem;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.stepper button[aria-disabled="true"] {
+  opacity: 0.4;
+}
+
+.dice-roller .stepper button:focus-visible {
+  outline-offset: -3px;
+}
+
+.count {
+  min-width: 1.6rem;
+  font-size: 1.2rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Past rolls */
+.past-rolls h3 {
+  margin-top: 1rem;
+  font-size: 1.2rem;
+}
+
+.past-rolls li {
+  display: flex;
+  gap: 0.8rem;
+  padding-block: 0.35rem;
+  font-size: 1rem;
+}
+
+.past-rolls li + li {
+  border-top: 1px solid var(--color-snow-shade);
+}
+
+.past-total {
+  min-width: 2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.plain {
+  min-height: 2.75rem;
+  text-align: left;
+  text-decoration: underline var(--color-fjord) 2px;
+  text-underline-offset: 0.22em;
+}
+
+.all-apps {
+  padding-block: 0.5rem 2rem;
+}
+
+.main-button {
+  width: 100%;
+  min-height: 3.2rem;
+  border-radius: 0.4rem;
+  background: var(--color-ice);
+  color: var(--color-night);
+}
+
+.main-button[aria-disabled="true"] {
+  opacity: 0.7;
+}
+
+@media (min-width: 60rem) {
+  .dice-roller {
+    --column-width: 66rem;
+  }
+
+  .roller:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 3rem;
+  }
+
+  /* Short enough to keep the total above the bar. */
+  .tray {
+    height: 19rem;
+  }
+
+  .editor {
+    border-top: 0;
+  }
+}

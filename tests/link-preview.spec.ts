@@ -8,6 +8,7 @@ const pages = [
   { address: '/apps/mahjong/', picture: 'mahjong.png', pictureDescription: 'Three dragon tiles from mahjong, under an aurora' },
   { address: '/apps/mahjong/scoring/', picture: 'mahjong.png', pictureDescription: 'Three dragon tiles from mahjong, under an aurora' },
   { address: '/apps/choice-spinner/', picture: 'choice-spinner.png', pictureDescription: 'A spinning reel of colored rows under an aurora' },
+  { address: '/apps/dice-roller/', picture: 'dice-roller.png', pictureDescription: 'Two dice under an aurora' },
 ];
 
 const contentOf = (page: Page, tag: string) => page.locator(`meta[${tag}]`).getAttribute('content');
