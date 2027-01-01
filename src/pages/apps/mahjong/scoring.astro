@@ -37,7 +37,7 @@ const exampleScore = scoreHand(tiles(exampleHand), {
     <NightSky heading="Mahjong scoring" size="short" />
     <main class="page-column guide">
       <p>
-        Faan are the points a hand is worth. Add up everything yours earns. You need at least {FAAN_TO_WIN} to win, and {MOST_FAAN} is the most a hand can score. These are the Hong Kong rules the calculator uses.
+        Faan (<span lang="zh-Hant">番</span>) are the points a hand is worth. Add up everything yours earns. You need at least {FAAN_TO_WIN} to win, and {MOST_FAAN} is the most a hand can score. These are the Hong Kong rules the calculator uses.
       </p>
       <section aria-labelledby="winning-hand">
         <h2 id="winning-hand">A winning hand</h2>
@@ -68,7 +68,7 @@ const exampleScore = scoreHand(tiles(exampleHand), {
             ))
           }
         </ul>
-        <p class="example-total">That makes {exampleScore.total} faan.</p>
+        <p class="example-total">That makes {exampleScore.total} faan (<span lang="zh-Hant">番</span>).</p>
       </section>
       {
         SCORING_SECTIONS.map(({ heading, introduction, rules }) => (
@@ -76,11 +76,11 @@ const exampleScore = scoreHand(tiles(exampleHand), {
             <h2>{heading}</h2>
             <p>{introduction}</p>
             <ul class="rules">
-              {rules.map(({ name, faan, explanation, example }) => (
+              {rules.map(({ name, chinese, faan, explanation, example }) => (
                 <li>
                   <div class="rule-line">
-                    <h3>{name}</h3>
-                    <strong>{faan} faan</strong>
+                    <h3>{name} <span class="chinese" lang="zh-Hant">{chinese}</span></h3>
+                    <strong>{faan} faan <span class="chinese" lang="zh-Hant">番</span></strong>
                   </div>
                   <p>{explanation}</p>
                   {example && <ExampleTiles example={example} />}

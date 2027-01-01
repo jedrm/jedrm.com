@@ -21,20 +21,20 @@ for (const [hand, ...parts] of [
   [CHOWS, 'All chows 1'],
   [TRIPLETS, 'All triplets 3'],
   ['d2222 b333 c555 hEEE c88', 'All triplets 3'],
-  ['d123 d456 d888 hNNN hRR', 'Mixed one suit 3'],
-  ['d123 d345 d678 d999 d55', 'All one suit 7'],
+  ['d123 d456 d888 hNNN hRR', 'Half flush 3'],
+  ['d123 d345 d678 d999 d55', 'Full flush 7'],
   ['d111 b999 c111 hEEE hRR', 'All triplets 3', 'Mixed orphans 1'],
   ['d1199 b1199 c11 hEE hRR', 'Seven pairs 4', 'Mixed orphans 1'],
-  ['d11223344 hEE hRR hGG', 'Seven pairs 4', 'Mixed one suit 3'],
-  ['d11223344556677', 'All chows 1', 'All one suit 7'],
-  ['d123 b456 hRRR hGGG hBB', 'Small dragons 5'],
-  ['d123 b44 hRRR hGGG hBBB', 'Great dragons 8'],
-  ['d123 d44 hRRR hGGG hBBB', 'Mixed one suit 3', 'Great dragons 8'],
-  ['d123 hEEE hSSS hNNN hWW', 'Small winds 6'],
+  ['d11223344 hEE hRR hGG', 'Seven pairs 4', 'Half flush 3'],
+  ['d11223344556677', 'All chows 1', 'Full flush 7'],
+  ['d123 b456 hRRR hGGG hBB', 'Little three dragons 5'],
+  ['d123 b44 hRRR hGGG hBBB', 'Big three dragons 8'],
+  ['d123 d44 hRRR hGGG hBBB', 'Half flush 3', 'Big three dragons 8'],
+  ['d123 hEEE hSSS hNNN hWW', 'Little four winds 6'],
   ['d1122 b33 c44 hEERRGG', 'Seven pairs 4'],
   ['d123 b456 c789 hRRR b22', 'Red dragon 1'],
   ['d123 b456 hBBB hGGGG b22', 'Green dragon 1', 'White dragon 1'],
-  ['d123 b456 c789 hWWW b22', 'Your seat wind 1', 'Round wind 1'],
+  ['d123 b456 c789 hWWW b22', 'Seat wind 1', 'Round wind 1'],
   ['d123 b456 c789 hEEE b22'],
 ]) {
   test(`${hand} scores ${parts.join(', ') || 'nothing'}`, () => {
@@ -43,9 +43,9 @@ for (const [hand, ...parts] of [
 }
 
 for (const [name, hand, faan, answers] of [
-  ['All winds and dragons', 'hEEE hSSS hRRR hGGG hNN', 10, {}],
-  ['All winds and dragons', 'hEESSWWNNRRGGBB', 10, {}],
-  ['Only 1s and 9s', 'd111 d999 b111 b999 c11', 10, {}],
+  ['All honors', 'hEEE hSSS hRRR hGGG hNN', 10, {}],
+  ['All honors', 'hEESSWWNNRRGGBB', 10, {}],
+  ['All terminals', 'd111 d999 b111 b999 c11', 10, {}],
   ['Four concealed triplets', TRIPLETS, 10, { ...CONCEALED, rareWins: ['finishedPair'] }],
   ['Nine gates', 'd11123455678999', 10, CONCEALED],
   ['Nine gates', 'c11123456788999', 10, CONCEALED],
@@ -53,7 +53,7 @@ for (const [name, hand, faan, answers] of [
   ['Ruby dragon', 'c111222333 hRRRR c88', 13, {}],
   ['Pearl dragon', 'd2222 d333 d555 hBBB d88', 13, {}],
   ['Jade dragon', 'b222 b333 b555 hGGG b88', 13, {}],
-  ['Great winds', 'hEEE hSSS hWWW hNNN d22', 13, {}],
+  ['Big four winds', 'hEEE hSSS hWWW hNNN d22', 13, {}],
   ['Four kongs', 'd1111 b2222 c3333 hEEEE hRR', 13, {}],
   ['Thirteen orphans', 'd19 b19 c19 hESWNRGB hE', 13, {}],
 ] as [string, string, number, Answers][]) {
@@ -63,9 +63,9 @@ for (const [name, hand, faan, answers] of [
 }
 
 test('adds how the hand was won', () => {
-  expect(partsOf(`${CHOWS} f1`, { ...SELF_DRAWN, ...CONCEALED })).toEqual(['All chows 1', 'Drew it yourself 1', 'Concealed hand 1']);
-  expect(partsOf(`${TRIPLETS}`, { ...SELF_DRAWN, ...CONCEALED })).toEqual(['Four concealed triplets 10', 'Drew it yourself 1']);
-  expect(partsOf('hEEE hSSS hRRR hGGG hNN', CONCEALED)).toEqual(['All winds and dragons 10', 'Concealed hand 1']);
+  expect(partsOf(`${CHOWS} f1`, { ...SELF_DRAWN, ...CONCEALED })).toEqual(['All chows 1', 'Self-draw 1', 'Concealed hand 1']);
+  expect(partsOf(`${TRIPLETS}`, { ...SELF_DRAWN, ...CONCEALED })).toEqual(['Four concealed triplets 10', 'Self-draw 1']);
+  expect(partsOf('hEEE hSSS hRRR hGGG hNN', CONCEALED)).toEqual(['All honors 10', 'Concealed hand 1']);
 });
 
 test('hands that are always concealed get nothing extra for it', () => {
@@ -74,17 +74,17 @@ test('hands that are always concealed get nothing extra for it', () => {
 
 test('four triplets finished by someone’s discard are not all concealed', () => {
   expect(partsOf(`${TRIPLETS} f1`, CONCEALED)).toEqual(['All triplets 3', 'Concealed hand 1']);
-  expect(partsOf(`${TRIPLETS} f1`, SELF_DRAWN)).toEqual(['All triplets 3', 'Drew it yourself 1']);
+  expect(partsOf(`${TRIPLETS} f1`, SELF_DRAWN)).toEqual(['All triplets 3', 'Self-draw 1']);
 });
 
 test('nine gates must be concealed', () => {
-  expect(partsOf('d11123455678999 f1')).toEqual(['All one suit 7']);
+  expect(partsOf('d11123455678999 f1')).toEqual(['Full flush 7']);
 });
 
 for (const [reason, hand, ...parts] of [
-  ['another dragon', 'c222 c333 c555 hGGG c88', 'All triplets 3', 'Mixed one suit 3', 'Green dragon 1'],
-  ['a chow', 'c222 c333 c567 hRRR c88', 'Mixed one suit 3', 'Red dragon 1'],
-  ['a pair of winds', 'c222 c333 c555 hRRR hNN', 'All triplets 3', 'Mixed one suit 3', 'Red dragon 1'],
+  ['another dragon', 'c222 c333 c555 hGGG c88', 'All triplets 3', 'Half flush 3', 'Green dragon 1'],
+  ['a chow', 'c222 c333 c567 hRRR c88', 'Half flush 3', 'Red dragon 1'],
+  ['a pair of winds', 'c222 c333 c555 hRRR hNN', 'All triplets 3', 'Half flush 3', 'Red dragon 1'],
   ['a second suit', 'c222 c333 d555 hRRR c88', 'All triplets 3', 'Red dragon 1'],
 ]) {
   test(`a hand with ${reason} is not a ruby dragon`, () => {
@@ -96,10 +96,10 @@ test('counts flowers and seasons', () => {
   const flowers = (bonus: string) => partsOf(`${CHOWS} ${bonus}`).slice(1);
   expect(partsOf(CHOWS).slice(1)).toEqual(['No flowers 1']);
   expect(flowers('f12')).toEqual([]);
-  expect(flowers('f3')).toEqual(['Your flower 1']);
-  expect(flowers('f37')).toEqual(['Your flower 1', 'Your season 1']);
+  expect(flowers('f3')).toEqual(['Seat flower 1']);
+  expect(flowers('f37')).toEqual(['Seat flower 1', 'Seat season 1']);
   expect(flowers('f1234')).toEqual(['All four flowers 2']);
-  expect(flowers('f35678')).toEqual(['Your flower 1', 'All four seasons 2']);
+  expect(flowers('f35678')).toEqual(['Seat flower 1', 'All four seasons 2']);
 });
 
 test('gives a true reason for each part', () => {
@@ -149,10 +149,10 @@ test('offers only the rare wins that are possible', () => {
 test('adds rare wins', () => {
   const kong = 'd123 d456 d8888 hNNN hRR f1';
   expect(partsOf(kong, { ...SELF_DRAWN, rareWins: ['lastTile', 'afterKong'] })).toEqual([
-    'Mixed one suit 3', 'Drew it yourself 1', 'Last tile 1', 'Drew after a kong 1',
+    'Half flush 3', 'Self-draw 1', 'Last tile 1', 'Win by kong 1',
   ]);
-  expect(partsOf(kong, { rareWins: ['robbedKong'] })).toEqual(['Mixed one suit 3', 'Robbed a kong 1']);
-  expect(partsOf(CHOWS, { ...CONCEALED, rareWins: ['firstTurn'] })).toEqual(['Won on the first turn 13']);
+  expect(partsOf(kong, { rareWins: ['robbedKong'] })).toEqual(['Half flush 3', 'Robbing the kong 1']);
+  expect(partsOf(CHOWS, { ...CONCEALED, rareWins: ['firstTurn'] })).toEqual(['Earthly hand 13']);
 });
 
 test('leaves out rare wins that another answer rules out', () => {
@@ -162,13 +162,7 @@ test('leaves out rare wins that another answer rules out', () => {
 test('writes a win to share', () => {
   const win = { ...SELF_DRAWN, seat: 'East', round: 'South' } as const;
   expect(summarize(score('d123 d456 d8888 hEEE hRR f16', win))).toBe(`I won a mahjong hand with 6 faan!
-Dots 1-2-3, Dots 4-5-6, Dots 8 ×4 (kong), East ×3, Red dragon ×2
-
-Mixed one suit: 3
-Your seat wind: 1
-Your flower: 1
-Drew it yourself: 1
-
+Half flush 3, Seat wind 1, Seat flower 1, Self-draw 1
 https://jedrm.com/apps/mahjong/`);
 });
 
@@ -178,13 +172,12 @@ test('does not claim a win under 3 faan', () => {
 });
 
 test('explains a total that is less than its parts', () => {
-  expect(summarize(score('d123 d99 hRRR hGGG hBBB', { ...SELF_DRAWN, ...CONCEALED }))).toContain('\n13 is the most a hand can score.\n');
+  const [announcement] = summarize(score('d123 d99 hRRR hGGG hBBB', { ...SELF_DRAWN, ...CONCEALED })).split('\n');
+  expect(announcement).toBe('I won a mahjong hand with 13 faan, the most possible!');
 });
 
-test('describes the special hands', () => {
-  const secondLine = (hand: string) => summarize(score(hand)).split('\n')[1];
-  expect(secondLine('d1122 b33 c44 hEERRGG')).toBe(
-    'Dots 1 ×2, Dots 2 ×2, Bamboo 3 ×2, Characters 4 ×2, East ×2, Red dragon ×2, Green dragon ×2',
-  );
-  expect(secondLine('d19 b19 c19 hESWNRGB hE')).toBe('Every 1, 9, wind and dragon, plus a second East');
+test('only the dealer can have a heavenly hand', () => {
+  const firstTurn = { ...CONCEALED, rareWins: ['firstTurn'] } satisfies Answers;
+  expect(partsOf(CHOWS, { ...firstTurn, ...SELF_DRAWN, seat: 'East' })).toEqual(['Heavenly hand 13']);
+  expect(partsOf(CHOWS, { ...firstTurn, seat: 'South' })).toEqual(['Earthly hand 13']);
 });

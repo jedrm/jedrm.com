@@ -1,6 +1,7 @@
 // Tests check every rule here against what the calculator gives.
 export interface Rule {
   name: string;
+  chinese: string;
   faan: number;
   explanation: string;
   // A whole hand, or only the tiles that matter.
@@ -24,63 +25,64 @@ export const SET_KINDS = [
 export const SCORING_SECTIONS: Section[] = [
   {
     heading: 'Sets and suits',
-    introduction: 'Most of the faan in a hand comes from what its sets are made of.',
+    introduction: 'Winds and dragons are called honors. 1s and 9s are called terminals.',
     rules: [
-      { name: 'All chows', faan: 1, explanation: 'Every set is three in a row. The pair can be anything.', example: 'd123 d456 d234 b234 hNN' },
-      { name: 'Mixed orphans', faan: 1, explanation: 'Only 1s, 9s, winds and dragons.', example: 'd111 b111 c999 hEEE hRR' },
-      { name: 'All triplets', faan: 3, explanation: 'Every set is a triplet or a kong.', example: 'd222 b333 c111 hEEE c22' },
-      { name: 'Mixed one suit', faan: 3, explanation: 'One suit, plus winds or dragons.', example: 'd123 d456 d888 hNNN hRR' },
-      { name: 'Seven pairs', faan: 4, explanation: 'Seven pairs instead of four sets and a pair. You can’t take discards for it, except the one you win with.', example: 'd11 d22 b33 c22 hEE hRR hGG' },
-      { name: 'All one suit', faan: 7, explanation: 'One suit and nothing else.', example: 'd123 d345 d678 d999 d55' },
+      { name: 'All chows', chinese: '平糊', faan: 1, explanation: 'Every set is three in a row. The pair can be anything.', example: 'd123 d456 d234 b234 hNN' },
+      { name: 'Mixed orphans', chinese: '花么九', faan: 1, explanation: 'Only terminals and honors.', example: 'd111 b111 c999 hEEE hRR' },
+      { name: 'All triplets', chinese: '對對糊', faan: 3, explanation: 'Every set is a triplet or a kong.', example: 'd222 b333 c111 hEEE c22' },
+      { name: 'Half flush', chinese: '混一色', faan: 3, explanation: 'One suit, plus honors.', example: 'd123 d456 d888 hNNN hRR' },
+      { name: 'Seven pairs', chinese: '七對子', faan: 4, explanation: 'Seven pairs instead of four sets and a pair. You can’t take discards for it, except the one you win with.', example: 'd11 d22 b33 c22 hEE hRR hGG' },
+      { name: 'Full flush', chinese: '清一色', faan: 7, explanation: 'One suit and nothing else.', example: 'd123 d345 d678 d999 d55' },
     ],
   },
   {
     heading: 'Dragons and winds',
-    introduction: 'Your seat is the wind you sit as. The round is the wind everyone is playing, starting with East.',
+    introduction: 'Your seat is the wind you sit as. The dealer always sits East. The round is the wind everyone is playing, starting with East.',
     rules: [
-      { name: 'Red, green or white dragon', faan: 1, explanation: 'For each triplet or kong of a dragon.', example: 'hRRR' },
-      { name: 'Your seat wind', faan: 1, explanation: 'A triplet or kong of the wind you sit as. This one counts if you sit South.', example: 'hSSS' },
-      { name: 'Round wind', faan: 1, explanation: 'A triplet or kong of the round’s wind. This one counts in the East round. If it’s your seat wind too, you get both.', example: 'hEEE' },
-      { name: 'Small dragons', faan: 5, explanation: 'Triplets or kongs of two dragons, and a pair of the third. This replaces the 1 for each dragon.', example: 'd123 b234 hRRR hGGG hBB' },
-      { name: 'Small winds', faan: 6, explanation: 'Triplets or kongs of three winds, and a pair of the fourth. It already includes mixed one suit.', example: 'd123 hEEE hSSS hNNN hWW' },
-      { name: 'Great dragons', faan: 8, explanation: 'A triplet or kong of every dragon. This replaces the 1 for each dragon.', example: 'd123 b44 hRRR hGGG hBBB' },
+      { name: 'Red, green or white dragon', chinese: '紅中、發財、白板', faan: 1, explanation: 'For each triplet or kong of a dragon.', example: 'hRRR' },
+      { name: 'Seat wind', chinese: '門風', faan: 1, explanation: 'A triplet or kong of the wind you sit as. This one counts if you sit South.', example: 'hSSS' },
+      { name: 'Round wind', chinese: '圈風', faan: 1, explanation: 'A triplet or kong of the round’s wind. This one counts in the East round. If it’s your seat wind too, you get both.', example: 'hEEE' },
+      { name: 'Little three dragons', chinese: '小三元', faan: 5, explanation: 'Triplets or kongs of two dragons, and a pair of the third. This replaces the 1 for each dragon.', example: 'd123 b234 hRRR hGGG hBB' },
+      { name: 'Little four winds', chinese: '小四喜', faan: 6, explanation: 'Triplets or kongs of three winds, and a pair of the fourth. It already includes half flush.', example: 'd123 hEEE hSSS hNNN hWW' },
+      { name: 'Big three dragons', chinese: '大三元', faan: 8, explanation: 'A triplet or kong of every dragon. This replaces the 1 for each dragon.', example: 'd123 b44 hRRR hGGG hBBB' },
     ],
   },
   {
     heading: 'Flowers and seasons',
     introduction: 'These are extras that sit beside your hand. Their numbers match the seats: East is 1, South is 2, West is 3 and North is 4.',
     rules: [
-      { name: 'No flowers', faan: 1, explanation: 'You had no flowers and no seasons.' },
-      { name: 'Your flower or season', faan: 1, explanation: 'For each one with your seat’s number. These two count if you sit East.', example: 'f1 f5' },
-      { name: 'All four flowers, or all four seasons', faan: 2, explanation: 'For each full group. This replaces the 1 for your own number in that group.', example: 'f1234' },
+      { name: 'No flowers', chinese: '無花', faan: 1, explanation: 'You had no flowers and no seasons.' },
+      { name: 'Seat flower or season', chinese: '正花', faan: 1, explanation: 'For each one with your seat’s number. These two count if you sit East.', example: 'f1 f5' },
+      { name: 'All four flowers, or all four seasons', chinese: '一台花', faan: 2, explanation: 'For each full group. This replaces the 1 for your own number in that group.', example: 'f1234' },
     ],
   },
   {
     heading: 'How you won',
     introduction: 'These depend on how the last tile came to you.',
     rules: [
-      { name: 'Drew it yourself', faan: 1, explanation: 'The winning tile came from the wall, not from someone’s discard.' },
-      { name: 'Concealed hand', faan: 1, explanation: 'You took no discards before the win.' },
-      { name: 'Last tile', faan: 1, explanation: 'You won on the last tile of the game.' },
-      { name: 'Drew after a kong', faan: 1, explanation: 'The extra tile you draw for making a kong finished your hand.' },
-      { name: 'Robbed a kong', faan: 1, explanation: 'Someone added a fourth tile to their triplet, and it was the one you needed.' },
+      { name: 'Self-draw', chinese: '自摸', faan: 1, explanation: 'The winning tile came from the wall, not from someone’s discard.' },
+      { name: 'Concealed hand', chinese: '門前清', faan: 1, explanation: 'You took no discards before the win.' },
+      { name: 'Last tile', chinese: '海底撈月', faan: 1, explanation: 'You won on the last tile of the game.' },
+      { name: 'Win by kong', chinese: '槓上開花', faan: 1, explanation: 'The extra tile you draw for making a kong finished your hand. You get self-draw too.' },
+      { name: 'Robbing the kong', chinese: '搶槓', faan: 1, explanation: 'Someone added a fourth tile to their triplet, and it was the one you needed.' },
     ],
   },
   {
     heading: 'Limit hands',
     introduction: 'These rare hands have a score of their own, so nothing above is added for their tiles, winds, dragons or flowers. The ones worth 10 can still earn faan for how you won.',
     rules: [
-      { name: 'All winds and dragons', faan: 10, explanation: 'Not a single dot, bamboo or character.', example: 'hEEE hSSS hRRR hGGG hNN' },
-      { name: 'Only 1s and 9s', faan: 10, explanation: 'Every tile is a 1 or a 9.', example: 'd111 d999 b111 b999 c11' },
-      { name: 'Four concealed triplets', faan: 10, explanation: 'All triplets, with no discards taken for them. You draw the winning tile yourself, or a discard finishes your pair.', example: 'd222 b333 c111 hEEE c22' },
-      { name: 'Nine gates', faan: 10, explanation: 'In one suit, three 1s, three 9s, one of everything between, and any one more. The hand has to be concealed.', example: 'd111 d2345678 d999 d5' },
-      { name: 'Ruby dragon', faan: 13, explanation: 'Triplets of characters and red dragons, and a pair of characters.', example: 'c111 c222 c333 hRRR c99' },
-      { name: 'Pearl dragon', faan: 13, explanation: 'Triplets of dots and white dragons, and a pair of dots.', example: 'd222 d333 d555 hBBB d88' },
-      { name: 'Jade dragon', faan: 13, explanation: 'Triplets of bamboo and green dragons, and a pair of bamboo.', example: 'b222 b333 b444 hGGG b11' },
-      { name: 'Great winds', faan: 13, explanation: 'A triplet or kong of every wind.', example: 'hEEE hSSS hWWW hNNN d22' },
-      { name: 'Four kongs', faan: 13, explanation: 'Every set is a kong.', example: 'd1111 b2222 c3333 hEEEE hRR' },
-      { name: 'Thirteen orphans', faan: 13, explanation: 'One of every 1, 9, wind and dragon, and one more of any of them.', example: 'd19 b19 c19 hESWN hRGB hE' },
-      { name: 'Won on the first turn', faan: 13, explanation: 'East wins with the tiles they start with, or someone else wins on East’s first discard.' },
+      { name: 'All honors', chinese: '字一色', faan: 10, explanation: 'Only winds and dragons.', example: 'hEEE hSSS hRRR hGGG hNN' },
+      { name: 'All terminals', chinese: '么九', faan: 10, explanation: 'Every tile is a 1 or a 9.', example: 'd111 d999 b111 b999 c11' },
+      { name: 'Four concealed triplets', chinese: '四暗刻', faan: 10, explanation: 'All triplets, with no discards taken for them. You draw the winning tile yourself, or a discard finishes your pair.', example: 'd222 b333 c111 hEEE c22' },
+      { name: 'Nine gates', chinese: '九子連環', faan: 10, explanation: 'In one suit, three 1s, three 9s, one of everything between, and any one more. The hand has to be concealed.', example: 'd111 d2345678 d999 d5' },
+      { name: 'Ruby dragon', chinese: '紅寶龍', faan: 13, explanation: 'Triplets of characters and red dragons, and a pair of characters.', example: 'c111 c222 c333 hRRR c99' },
+      { name: 'Pearl dragon', chinese: '珍珠龍', faan: 13, explanation: 'Triplets of dots and white dragons, and a pair of dots.', example: 'd222 d333 d555 hBBB d88' },
+      { name: 'Jade dragon', chinese: '翡翠龍', faan: 13, explanation: 'Triplets of bamboo and green dragons, and a pair of bamboo.', example: 'b222 b333 b444 hGGG b11' },
+      { name: 'Big four winds', chinese: '大四喜', faan: 13, explanation: 'A triplet or kong of every wind.', example: 'hEEE hSSS hWWW hNNN d22' },
+      { name: 'Four kongs', chinese: '十八羅漢', faan: 13, explanation: 'Every set is a kong.', example: 'd1111 b2222 c3333 hEEEE hRR' },
+      { name: 'Thirteen orphans', chinese: '十三么', faan: 13, explanation: 'One of every 1, 9, wind and dragon, and one more of any of them.', example: 'd19 b19 c19 hESWN hRGB hE' },
+      { name: 'Heavenly hand', chinese: '天糊', faan: 13, explanation: 'You’re the dealer, and the tiles you start with are already a winning hand.' },
+      { name: 'Earthly hand', chinese: '地糊', faan: 13, explanation: 'You’re not the dealer, and you win on the dealer’s first discard.' },
     ],
   },
 ];
